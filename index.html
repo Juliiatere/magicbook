@@ -76,9 +76,9 @@ header{position:sticky;top:0;z-index:20;padding:10px 14px}
 .sec-title{display:flex;align-items:end;justify-content:space-between;margin:26px 4px 12px}
 .sec-title h2{margin:0;font:700 34px/1 "Cormorant Garamond",Georgia,serif;color:var(--plum)}
 .sec-title span{font-size:13px;color:var(--mute)}
-.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -14px 14px;padding:0 14px;position:sticky;top:76px;z-index:11;padding-top:8px;padding-bottom:8px;background:rgba(232,239,248,.96);box-shadow:0 8px 14px -10px rgba(53,30,40,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -14px 14px;padding:0 14px;position:sticky;top:76px;z-index:11;padding-top:8px;padding-bottom:8px;background:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;min-height:40px;padding:8px 16px;border-radius:99px;border:1px solid rgba(53,30,40,.12);background:rgba(255,255,255,.6);font-size:14px;font-weight:600;color:var(--plum)}
+.chip{flex:none;min-height:40px;padding:8px 16px;border-radius:99px;border:1px solid rgba(255,255,255,.75);background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);box-shadow:0 6px 18px rgba(53,30,40,.10);font-size:14px;font-weight:600;color:var(--plum)}
 .chip[aria-pressed=true]{background:var(--plum);color:#fff;border-color:var(--plum)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 /* картка товару як у референсі */
@@ -525,11 +525,11 @@ const PRODUCTS = [
    imgs:['images/frog-bright.jpg','images/frog-stump.jpg','images/frog-shop.jpg'], cond:'Нова, запакована', band:'Офіційна, Harry Potter Shop',
    tags:['150 г','Картка 3D','Молочний шоколад'], origin:'Harry Potter Shop, Лондон', year:'2026',
    desc:'Та сама шоколадна жаба з візка в Гоґвортс-експресі, яку Рон купував Гаррі в їхню першу поїздку до школи! Цільна жаба з молочного шоколаду (близько 150 г) у п\'ятикутній коробочці, розписаній золотими візерунками, — точнісінько як у фільмі.\n\n🃏 Усередині — колекційна картка чарівника з об\'ємним 3D-ефектом: портрет рухається, якщо нахилити картку. Яка саме картка трапиться — сюрприз: це може бути засновник одного з факультетів (Ґодрик Ґрифіндор, Салазар Слизерин, Гельґа Гафелпаф, Ровена Рейвенклов), Албус Дамблдор, Ґілдерой Локарт, Мерлін, Ґаррік Олівандер, Берті Бот та інші. Фанати збирають їх роками.\n\nОфіційний товар з магазину Harry Potter. Ідеальний подарунок під ялинку і для дитини, і для дорослого фаната. Нова, у заводській плівці. Залишилась 1 штука — якщо хочете більше, напишіть, спробую дозамовити.\n\nСклад: молочний шоколад (цукор, сухе молоко, какао-масло, какао терте, соєвий лецитин, ваніль). Містить молоко й сою, може містити сліди горіхів.'},
-  {id:'choc-small', variants:['Classic','Caramel','Fruit & Nut'], food:1, cat:'Під замовлення', title:'Шоколад Cadbury Dairy Milk, 110–120 г', price:170, status:'order',
+  {id:'choc-small', variants:['Classic','Caramel','Fruit & Nut'], food:1, cat:'Смаколики', title:'Шоколад Cadbury Dairy Milk, 110–120 г', price:170, status:'in',
    imgs:['images/choc-classic.jpg','images/choc-caramel.jpg','images/choc-fruitnut.jpg'], cond:'Новий, британський', band:'Cadbury, Велика Британія',
    tags:['3 смаки','Смаколики','Британський'], origin:'Англія', year:'термін до 2027',
-   desc:'Той самий британський Cadbury, яким пахне Різдво в Англії, — ніжний, вершковий, зовсім не такий, як у наших супермаркетах. На вибір три смаки: Classic — класичний молочний (110 г), Caramel — з тягучою карамельною начинкою (120 г), Fruit & Nut — з родзинками й мигдалем (110 г). Чудове доповнення до подарунка або солодкий сюрприз у різдвяну панчоху. Напишіть, який смак і скільки плиток. Термін придатності — до 2027 року. Склад: молоко; може містити горіхи та пшеницю.'},
-  {id:'choc-big', food:1, cat:'Під замовлення', title:'Шоколад Cadbury Dairy Milk, велика плитка 180 г', price:220, status:'order',
+   desc:'Той самий британський Cadbury, яким пахне Різдво в Англії, — ніжний, вершковий, зовсім не такий, як у наших супермаркетах. На вибір три смаки: Classic — класичний молочний (110 г), Caramel — з тягучою карамельною начинкою (120 г), Fruit & Nut — з родзинками й мигдалем (110 г). Чудове доповнення до подарунка або солодкий сюрприз у різдвяну панчоху. Термін придатності — до 2027 року. Склад: молоко; може містити горіхи та пшеницю.'},
+  {id:'choc-big', food:1, cat:'Смаколики', title:'Шоколад Cadbury Dairy Milk, велика плитка 180 г', price:220, status:'in',
    imgs:['images/choc-big.jpg','images/choc-big-back.jpg'], cond:'Новий, британський', band:'Cadbury, Велика Британія',
    tags:['180 г','Classic','Смаколики'], origin:'Англія', year:'термін до 2027',
    desc:'Велика плитка класичного Cadbury Dairy Milk — 180 г, 9 порцій, якраз щоб поділитися за різдвяним чаєм або залишити собі на всі свята. Той самий кремовий британський смак, по який українці просять привезти з Англії. Термін придатності — до березня 2027 року. Склад: молоко; може містити горіхи та пшеницю.'}
@@ -568,8 +568,7 @@ const card = p => `<a class="card ${p.status==='sold'?'is-sold':p.status==='last
     <div class="band">${esc(p.band)}</div>
   </div>
   <div class="row"><h3>${esc(p.title)}</h3></div>
-  <div class="tags">${p.tags.slice(0,2).map(t => `<span>${esc(t)}</span>`).join('')}</div>
-  <span class="more">Детальніше ↗</span></a>`;
+  <div class="tags">${p.tags.slice(0,2).map(t => `<span>${esc(t)}</span>`).join('')}</div></a>`;
 const renderGrid = () => {
   const rank = p => p.status==='sold' ? 2 : p.status==='order' ? 1 : 0;
   let list = PRODUCTS.filter(p => cat === 'Усі' || p.cat === cat).sort((a,b) => rank(a) - rank(b) || (b.top||0) - (a.top||0));
