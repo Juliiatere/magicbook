@@ -603,7 +603,7 @@ const showProduct = p => {
       <div class="gal" id="pgal">${p.imgs.map((s,i) => `<img src="${esc(s)}" alt="${esc(p.title)} — фото ${i+1}" data-i="${i}">`).join('')}</div>
     </div>
     <div class="sheet">
-      <span class="tag" style="${p.status==='sold'?'background:#351E28':p.status==='last'?'background:#E9C77A;color:#3A1B0E':''}">${p.badge||STATUS[p.status]}</span>
+      <span class="tag" style="${p.status==='sold'?'background:#351E28;color:#fff':p.status==='last'?'background:#E9C77A;color:#3A1B0E':''}">${p.badge||STATUS[p.status]}</span>
       <h1>${esc(p.title)}</h1>
       <div class="big">${esc(money(p.price))}</div>
       <dl><dt>Стан</dt><dd>${esc(p.cond)}</dd><dt>Звідки</dt><dd>${esc(p.origin)}</dd><dt>Рік / термін</dt><dd>${esc(p.year)}</dd><dt>Категорія</dt><dd>${esc(p.cat)}</dd></dl>
