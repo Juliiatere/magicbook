@@ -5,10 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Magic from Britain</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%0A%20%20%20%20%20%20%20%20%3Cdefs%3E%3CradialGradient%20id%3D%22wax%22%20cx%3D%2238%25%22%20cy%3D%2232%25%22%20r%3D%2270%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23A3405F%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%236E2038%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233E1222%22/%3E%3C/radialGradient%3E%0A%20%20%20%20%20%20%20%20%3CradialGradient%20id%3D%22waxIn%22%20cx%3D%2260%25%22%20cy%3D%2265%25%22%20r%3D%2270%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%237A2741%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%234A1628%22/%3E%3C/radialGradient%3E%3C/defs%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20fill%3D%22url%28%23wax%29%22%20d%3D%22M24%202.5c3%200%204%201.8%206.6%202.4%202.7.6%204.8-.6%206.8%201.3%202%201.9.8%204.2%202%206.6%201.2%202.4%203.6%203%203.9%205.9.3%202.8-1.9%203.8-2%206.6-.1%202.9%202%204.3%201.1%207-.9%202.6-3.4%202.6-5%204.8-1.6%202.3-1.1%204.8-3.7%206-2.6%201.2-4.3-.8-7.2-.6-2.9.2-4.3%202.6-7.1%201.8-2.8-.8-2.8-3.4-5-5-2.3-1.6-4.8-1-6.2-3.5-1.4-2.5.6-4.4.2-7.2-.4-2.8-2.9-3.9-2.5-6.8.4-2.9%203-3.3%204-5.9%201-2.6-.4-4.8%201.6-6.8%202-2%204.3-.7%206.9-1.6%202.6-.9%203.6-2.6%206.6-2.6z%22/%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2213.5%22%20fill%3D%22url%28%23waxIn%29%22%20stroke%3D%22%232E0D19%22%20stroke-opacity%3D%22.45%22%20stroke-width%3D%221.2%22/%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2213.5%22%20fill%3D%22none%22%20stroke%3D%22%23C4637F%22%20stroke-opacity%3D%22.35%22%20stroke-width%3D%22.8%22%20transform%3D%22translate%28-.6%20-.6%29%22/%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M26.6%2014.5%2018.8%2025h5l-1.9%208.5%208.3-11h-5.1z%22%20fill%3D%22%23E9C77A%22%20stroke%3D%22%237A4A12%22%20stroke-width%3D%22.6%22%20stroke-linejoin%3D%22round%22/%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2216%22%20cy%3D%2211.5%22%20rx%3D%224%22%20ry%3D%222%22%20fill%3D%22%23fff%22%20opacity%3D%22.18%22%20transform%3D%22rotate%28-30%2016%2011.5%29%22/%3E%0A%20%20%20%20%20%20%3C/svg%3E">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="https://magicfrombritain.netlify.app/apple-touch-icon.png">
 <meta name="theme-color" content="#5D1E33">
 <meta property="og:type" content="website">
-<meta property="og:image" content="og.jpg">
+<meta property="og:image" content="https://magicfrombritain.netlify.app/og.jpg">
+<meta property="og:url" content="https://magicfrombritain.netlify.app/">
+<link rel="canonical" href="https://magicfrombritain.netlify.app/">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -674,7 +676,7 @@ $('#cartBg').addEventListener('click', () => sheet('#cart', '#cartBg', false));
 try { $('#cartNote').value = localStorage.getItem('mfb-note') || ''; } catch (e) {}
 $('#cartNote').addEventListener('input', () => { try { localStorage.setItem('mfb-note', $('#cartNote').value); } catch (e) {} });
 const orderText = (list, note) => {
-  const base = location.href.split('#')[0];
+  const base = location.protocol.startsWith('http') ? location.href.split('#')[0] : 'https://magicfrombritain.netlify.app/';
   const lines = list.map((x,i) => { const p = byId(x.id); return `${i+1}. ${p.title}${x.q>1?` × ${x.q}`:''} — ${money(p.price == null ? null : p.price * x.q)}${p.status==='order'?' (під замовлення)':''}\n   ${base}#${p.id}`; });
   return `Привіт! Хочу замовити:\n${lines.join('\n')}\n\nРазом: ${money(cartSum(list))}${note ? `\nПобажання: ${note}` : ''}`;
 };
