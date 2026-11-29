@@ -28,7 +28,7 @@
    LAYOUT: тільки мобільна колонка до 480px, скляна шапка, бургер справа */
 :root{color-scheme:light;--sky:#B7D1EA;--sky2:#E4EDF7;--wine:#5D1E33;--plum:#351E28;--ink:#24151C;--mute:#54434B;--card:#fff;--chip:#EAF1F9;--r:28px}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:84px}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
 body{margin:0;background:var(--sky2);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 img{display:block;max-width:100%}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -76,7 +76,7 @@ header{position:sticky;top:0;z-index:20;padding:10px 14px}
 .sec-title{display:flex;align-items:end;justify-content:space-between;margin:26px 4px 12px}
 .sec-title h2{margin:0;font:700 34px/1 "Cormorant Garamond",Georgia,serif;color:var(--plum)}
 .sec-title span{font-size:13px;color:var(--mute)}
-.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -14px 14px;padding:0 14px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -14px 14px;padding:0 14px;position:sticky;top:76px;z-index:11;padding-top:8px;padding-bottom:8px;background:rgba(232,239,248,.96);box-shadow:0 8px 14px -10px rgba(53,30,40,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;min-height:40px;padding:8px 16px;border-radius:99px;border:1px solid rgba(53,30,40,.12);background:rgba(255,255,255,.6);font-size:14px;font-weight:600;color:var(--plum)}
 .chip[aria-pressed=true]{background:var(--plum);color:#fff;border-color:var(--plum)}
@@ -187,6 +187,10 @@ footer{margin-top:26px;text-align:center;font-size:13px;color:var(--mute);paddin
 .ci .t{font-size:14px;font-weight:600;line-height:1.25;color:var(--ink)}.ci .pr{font-size:13.5px;color:var(--mute);margin-top:2px}
 .qty{display:flex;align-items:center;gap:4px}.qty button{width:34px;height:34px;border:0;border-radius:10px;background:var(--chip);color:var(--plum);font-size:18px;font-weight:700}
 .qty span{min-width:18px;text-align:center;font-weight:700}
+.vv{font-weight:500;font-size:13px;color:var(--wine)}
+.vpick{margin:4px 0 16px;padding:14px 16px;border-radius:18px;border:2px solid #E9C77A;background:#FFFBF1}
+.vpick b{display:block;margin-bottom:6px;color:var(--plum)}.vpick small{font-weight:500;color:var(--mute)}
+.vrow{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:1px solid #F3E7C9}.vrow:first-of-type{border-top:0}
 .cempty{padding:20px 0;text-align:center;color:var(--mute)}
 .cnote{display:block;margin-top:12px;font-size:13.5px;color:var(--mute)}.cnote textarea{display:block;width:100%;margin-top:6px;padding:10px 12px;border:1px solid #E2D6DB;border-radius:14px;font:16px/1.4 Manrope,sans-serif;color:var(--ink);resize:vertical}
 .ctot{display:flex;justify-content:space-between;align-items:baseline;margin:14px 2px 4px;font-size:16px}.ctot b{font:800 24px/1 Manrope,sans-serif;color:var(--wine)}
@@ -254,12 +258,6 @@ footer{margin-top:26px;text-align:center;font-size:13px;color:var(--mute);paddin
     <div class="hero">
       <div class="slides" id="slides"></div>
       <div class="dots" id="dots"></div>
-    </div>
-
-    <div class="perks">
-      <div class="perk glass"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5D1E33" stroke-width="1.8"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 10l9 5 9-5M8 7V4h8v3"/></svg><strong>До Різдва</strong>святкова упаковка + листівка</div>
-      <div class="perk glass"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5D1E33" stroke-width="1.8"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><strong>Оригінали</strong>куплені у Британії</div>
-      <div class="perk glass"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5D1E33" stroke-width="1.8"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/></svg><strong>Кошик</strong>без реєстрації, за 1 хв</div>
     </div>
 
     <div class="sec-title" id="catalog"><h2>Каталог</h2><span id="count"></span></div>
@@ -475,7 +473,7 @@ const PRODUCTS = [
    imgs:['images/boxset.jpg','images/books.jpg'], cond:'Добрий', band:'Коробка потерта',
    tags:['Ted Smart','Тверда обкладинка','Англія'], origin:'Англія', year:'кінець 1990-х – 2000',
    desc:'Чотири книги в суперобкладинках у фірмовій коробці: Philosopher\'s Stone, Chamber of Secrets, Prisoner of Azkaban, Goblet of Fire. Коробка має потерті кути, книги в хорошому стані.'},
-  {id:'stone-25', cat:'Книги', title:'Philosopher\'s Stone, ювілейне видання до 25-річчя', price:1200, status:'last',
+  {id:'stone-25', top:1, cat:'Книги', title:'Philosopher\'s Stone, ювілейне видання до 25-річчя', price:1200, status:'last',
    imgs:['images2/ps25.jpg','images2/ps25-open.jpg','images2/ps25-back.jpg','images2/ps25-copyright.jpg'], cond:'Хороший, без дефектів', band:'Колекційне, Bloomsbury 2022',
    tags:['25th Anniversary','Bloomsbury','Тверда обкладинка'], origin:'Англія', year:'2022',
    desc:'Колекційне ювілейне видання до 25-річчя першої книги: Bloomsbury, 2022, тверда обкладинка із суперобкладинкою. Обкладинка відтворює оригінальну ілюстрацію Томаса Тейлора 1997 року, а всередині — ексклюзивні бонусні матеріали, зокрема розповідь Тейлора про створення цієї обкладинки. Стан хороший, дефектів немає. Залишився останній примірник.'},
@@ -487,7 +485,7 @@ const PRODUCTS = [
    imgs:['images/keyring.jpg','images/keyring-back.jpg'], cond:'Новий', band:'Офіційний, Warner Bros.',
    tags:['Ґрифіндор','Брелок','Ліцензійний'], origin:'Англія', year:'2023',
    desc:'Мініатюрна копія знаменитого факультетського шарфа Ґрифіндору — бордовий трикотаж із золотими смужками і пухнастими китицями, зовсім як у Гаррі на першому курсі.\n\nБрелок на бронзовому кільці з ланцюжком і металевою підвіскою з написом «GRYFFINDOR» та маленьким червоним камінчиком. На звороті підвіски — маркування TM & © Warner Bros. Ent., тож це офіційний ліцензійний сувенір.\n\nПідійде на ключі, рюкзак чи сумку, а ще це ідеальний маленький подарунок у різдвяну панчоху для будь-якого ґрифіндорця. Новий.'},
-  {id:'tea-set', food:1, cat:'Смаколики', title:'Набір «Британське чаювання»', price:640, status:'in',
+  {id:'tea-set', variants:['🍒 Cherry Bakewell','🍮 Sticky Toffee','🍪 Malty Biscuit'], vlabel:'Смак чаю в наборі', food:1, cat:'Смаколики', title:'Набір «Британське чаювання»', price:640, status:'in',
    imgs:['images2/tea-set.jpg','images2/tea-trio.jpg','images2/tunnocks.jpg','images2/shortbread.jpg'], cond:'Новий', band:'Чай + вафлі + шортбред',
    tags:['Вигідніше на 70 ₴','3 смаколики','Подарунок'], origin:'Англія та Шотландія', year:'термін до 2027',
    desc:'Справжнє британське чаювання в одній коробці — як у затишному англійському будиночку зимового вечора. Ідеальний різдвяний подарунок для тих, хто любить чай і солодке.\n\nУ наборі:\n☕ Чай Yorkshire Tea Brew, 40 пакетиків — смак на вибір: Cherry Bakewell (вишня й мигдаль), Sticky Toffee (ірискова карамель) або Malty Biscuit (солодове печиво).\n🍫 Вафлі Tunnock\'s Caramel, 8 шт. — шотландська класика з карамеллю в молочному шоколаді.\n🍪 Шортбред Paterson\'s Royal Edinburgh, 20 шт. — розсипчасте вершкове печиво з Шотландії.\n\nОкремо — 710 ₴, у наборі — 640 ₴. Пакую по-різдвяному, разом з листівкою. Напишіть, який смак чаю обрати.'},
@@ -495,7 +493,7 @@ const PRODUCTS = [
    imgs:['images2/tunnocks.jpg','images2/tunnocks-back.jpg'], cond:'Нові', band:'Tunnock\'s, Шотландія',
    tags:['Шотландія','8 × 30 г','Карамель'], origin:'Шотландія (Glasgow)', year:'термін до травня 2027',
    desc:'Легендарні шотландські вафлі Tunnock\'s — їх роблять у містечку Аддінгстон біля Глазго ще з 1950-х, і для шотландців це смак дитинства. Хрусткі вафельні шари, тягуча карамель і справжній молочний шоколад, у впізнаваній червоно-золотій смугастій обгортці з усміхненим хлопчиком. В упаковці 8 вафель по 30 г — якраз поділитися з родиною за різдвяним чаєм. Термін придатності — до травня 2027 року. Склад: молоко, пшениця, соя.'},
-  {id:'yorkshire-tea', food:1, cat:'Смаколики', title:'Чай Yorkshire Tea Brew, 3 смаки', price:270, status:'in',
+  {id:'yorkshire-tea', variants:['🍒 Cherry Bakewell','🍮 Sticky Toffee','🍪 Malty Biscuit'], food:1, cat:'Смаколики', title:'Чай Yorkshire Tea Brew, 3 смаки', price:270, status:'in',
    imgs:['images2/tea-trio.jpg','images2/tea-cherry.jpg','images2/tea-toffee.jpg','images2/tea-biscuit.jpg','images2/tea-info.jpg'], cond:'Новий', band:'Taylors of Harrogate, Йоркшир',
    tags:['40 пакетиків','Чорний чай','3 смаки'], origin:'Гарроґейт, Йоркшир', year:'термін до 2028',
    desc:'Yorkshire Tea — один із найулюбленіших чаїв Британії, його роблять у Гарроґейті, Йоркшир. Лімітована лінійка Brew — це міцний чорний чай із натуральними ароматами британських десертів. Найсмачніше по-англійськи: з молоком. Обирайте смак:\n\n🍒 Cherry Bakewell Brew — на смак як пиріг Бейквелл, класика англійських чаювань: пісочне тісто, вишневий джем і мигдальний франжипан. Солодкий, ягідний, з мигдальною ніжністю.\n\n🍮 Sticky Toffee Brew — як ложка теплого стікі-тофі-пудингу: густа ірискова карамель, вершковість і глибокий насичений смак. Найдесертніший із трьох.\n\n🍪 Malty Biscuit Brew — наче вмочили печиво в чай: солодові, злегка підсмажені нотки й затишний «печивний» смак — і жодних крихт на светрі.\n\nУ коробці 40 пакетиків (112 г). Заварювати окропом 4–5 хвилин, з молоком або без. Склад: чорний чай, натуральний ароматизатор. Термін придатності — до 2028 року. Напишіть, який смак і скільки коробок.'},
@@ -527,7 +525,7 @@ const PRODUCTS = [
    imgs:['images/frog-bright.jpg','images/frog-stump.jpg','images/frog-shop.jpg'], cond:'Нова, запакована', band:'Офіційна, Harry Potter Shop',
    tags:['150 г','Картка 3D','Молочний шоколад'], origin:'Harry Potter Shop, Лондон', year:'2026',
    desc:'Та сама шоколадна жаба з візка в Гоґвортс-експресі, яку Рон купував Гаррі в їхню першу поїздку до школи! Цільна жаба з молочного шоколаду (близько 150 г) у п\'ятикутній коробочці, розписаній золотими візерунками, — точнісінько як у фільмі.\n\n🃏 Усередині — колекційна картка чарівника з об\'ємним 3D-ефектом: портрет рухається, якщо нахилити картку. Яка саме картка трапиться — сюрприз: це може бути засновник одного з факультетів (Ґодрик Ґрифіндор, Салазар Слизерин, Гельґа Гафелпаф, Ровена Рейвенклов), Албус Дамблдор, Ґілдерой Локарт, Мерлін, Ґаррік Олівандер, Берті Бот та інші. Фанати збирають їх роками.\n\nОфіційний товар з магазину Harry Potter. Ідеальний подарунок під ялинку і для дитини, і для дорослого фаната. Нова, у заводській плівці. Залишилась 1 штука — якщо хочете більше, напишіть, спробую дозамовити.\n\nСклад: молочний шоколад (цукор, сухе молоко, какао-масло, какао терте, соєвий лецитин, ваніль). Містить молоко й сою, може містити сліди горіхів.'},
-  {id:'choc-small', food:1, cat:'Під замовлення', title:'Шоколад Cadbury Dairy Milk, 110–120 г', price:170, status:'order',
+  {id:'choc-small', variants:['Classic','Caramel','Fruit & Nut'], food:1, cat:'Під замовлення', title:'Шоколад Cadbury Dairy Milk, 110–120 г', price:170, status:'order',
    imgs:['images/choc-classic.jpg','images/choc-caramel.jpg','images/choc-fruitnut.jpg'], cond:'Новий, британський', band:'Cadbury, Велика Британія',
    tags:['3 смаки','Смаколики','Британський'], origin:'Англія', year:'термін до 2027',
    desc:'Той самий британський Cadbury, яким пахне Різдво в Англії, — ніжний, вершковий, зовсім не такий, як у наших супермаркетах. На вибір три смаки: Classic — класичний молочний (110 г), Caramel — з тягучою карамельною начинкою (120 г), Fruit & Nut — з родзинками й мигдалем (110 г). Чудове доповнення до подарунка або солодкий сюрприз у різдвяну панчоху. Напишіть, який смак і скільки плиток. Термін придатності — до 2027 року. Склад: молоко; може містити горіхи та пшеницю.'},
@@ -574,20 +572,21 @@ const card = p => `<a class="card ${p.status==='sold'?'is-sold':p.status==='last
   <span class="more">Детальніше ↗</span></a>`;
 const renderGrid = () => {
   const rank = p => p.status==='sold' ? 2 : p.status==='order' ? 1 : 0;
-  let list = PRODUCTS.filter(p => cat === 'Усі' || p.cat === cat).sort((a,b) => rank(a) - rank(b));
+  let list = PRODUCTS.filter(p => cat === 'Усі' || p.cat === cat).sort((a,b) => rank(a) - rank(b) || (b.top||0) - (a.top||0));
   if (cat === 'Усі') {   // перемішуємо: книга, смаколик, іграшка, листівка… — книги першими
     const order = ['Книги','Смаколики','Ялинкові іграшки','Листівки','Квитки','Сувеніри','Під замовлення'];
     const groups = order.map(c => list.filter(p => p.cat === c && rank(p) === 0));
     const mixed = [];
     for (let i = 0; groups.some(g => g[i]); i++) groups.forEach(g => g[i] && mixed.push(g[i]));
     list = [...mixed, ...list.filter(p => !mixed.includes(p))];
+    const t = list.filter(p => p.top); list = [...t, ...list.filter(p => !p.top)];
   }
   $('#grid').innerHTML = list.map(card).join('') || '<p class="note">Тут поки порожньо — загляньте пізніше.</p>';
   $('#count').textContent = list.length + ' шт.';
   $('#chips').innerHTML = CATS.filter(c => c === 'Усі' || PRODUCTS.some(p => p.cat === c))
     .map(c => `<button class="chip" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
 };
-$('#chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { cat = b.dataset.c; renderGrid(); } });
+$('#chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { cat = b.dataset.c; renderGrid(); const c = document.getElementById('catalog'); if (c.getBoundingClientRect().top < 0) c.scrollIntoView(); } });
 renderGrid();
 
 /* сторінка товару */
@@ -604,6 +603,7 @@ const showProduct = p => {
       <h1>${esc(p.title)}</h1>
       <div class="big">${esc(money(p.price))}</div>
       <dl><dt>Стан</dt><dd>${esc(p.cond)}</dd><dt>Звідки</dt><dd>${esc(p.origin)}</dd><dt>Рік / термін</dt><dd>${esc(p.year)}</dd><dt>Категорія</dt><dd>${esc(p.cat)}</dd></dl>
+      ${p.variants && p.status!=='sold' ? `<div class="vpick"><b>${esc(p.vlabel||'Оберіть смак')} <small>(можна кілька)</small></b>${p.variants.map((v,i)=>`<div class="vrow"><span>${esc(v)}</span><div class="qty"><button data-vd="-1" data-vi="${i}" aria-label="Менше">−</button><span id="vq${i}">0</span><button data-vd="1" data-vi="${i}" aria-label="Більше">+</button></div></div>`).join('')}</div>` : ''}
       <p style="white-space:pre-line">${esc(p.desc)}</p>
       ${p.status==='order'?`<p class="note" style="margin:0 0 10px;padding:12px 14px;border-radius:16px;background:#F6E9EE;color:var(--wine)"><b>Під замовлення до ${ORDER_BY}.</b> Куплю спеціально для вас після 100% передоплати, тому скасувати замовлення після оплати не вийде. Напишіть розмір або колір, якщо є вибір.</p>`:''}
       <div class="gbox"><b>🎁 До кожного замовлення в подарунок</b><ul><li>британська різдвяна листівка — на ваш вибір або сюрпризом</li><li>лист у конверті з гербом Гоґвортсу — підписаний від руки або порожній, щоб ви написали самі</li><li>святкове пакування</li></ul><small>Пакування, листівки й конверти можуть відрізнятися залежно від того, що є в наявності.</small></div>
@@ -611,11 +611,15 @@ const showProduct = p => {
     </div>`;
   $('#buyPrice').textContent = money(p.price);
   $('#buyBtn').textContent = p.price==null ? 'Запитати' : 'Замовити';
-  $('#buyBtn').onclick = () => openChoose(orderText([{id:p.id, q:1}], ''));
+  const vsel = (p.variants||[]).map(() => 0);
+  document.querySelectorAll('.vpick button').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.vi; vsel[i] = Math.max(0, Math.min(20, vsel[i] + +b.dataset.vd)); $('#vq'+i).textContent = vsel[i]; $('#addBtn').textContent = 'У кошик'; }));
+  const picked = () => p.variants ? vsel.map((q,i) => ({id:p.id, v:p.variants[i], q})).filter(x => x.q) : [{id:p.id, q:1}];
+  const needPick = () => { if (p.variants && !picked().length) { toast('Оберіть смак ☝️'); document.querySelector('.vpick').scrollIntoView({behavior:'smooth', block:'center'}); return true; } };
+  $('#buyBtn').onclick = () => { if (p.price != null && needPick()) return; openChoose(orderText(picked(), '')); };
   $('#addBtn').hidden = p.price==null;
-  const inC = () => cart.some(x => x.id === p.id);
+  const inC = () => !p.variants && cart.some(x => x.id === p.id);
   $('#addBtn').textContent = inC() ? '✓ У кошику' : 'У кошик';
-  $('#addBtn').onclick = () => { if (inC()) return openCart(); addToCart(p.id); $('#addBtn').textContent = '✓ У кошику'; };
+  $('#addBtn').onclick = () => { if (inC()) return openCart(); if (needPick()) return; picked().forEach(x => addToCart(x.id, x.v, x.q, true)); toast('Додано в кошик 🛍'); $('#addBtn').textContent = '✓ У кошику'; };
   $('#back').addEventListener('click', () => { if (cameFromHome) history.back(); else location.hash = 'catalog'; });
   const g = $('#pgal'), n = p.imgs.length;
   const sync = () => { const i = Math.round(g.scrollLeft / (g.clientWidth + 10)); document.querySelectorAll('.gwrap .bars i').forEach((b,k)=>b.classList.toggle('on',k<=i)); const c=document.querySelector('.gcount'); if(c) c.textContent=(i+1)+' / '+n; };
@@ -666,18 +670,18 @@ const saveCart = () => { try { localStorage.setItem('mfb-cart', JSON.stringify(c
 const byId = id => PRODUCTS.find(p => p.id === id);
 const toast = t => { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 1800); };
 const maxQ = p => p.max || (p.food && p.status !== 'last' ? 20 : 1);   // кількість лише для смаколиків
-const addToCart = id => { const it = cart.find(x => x.id === id); if (it) it.q = Math.min(maxQ(byId(id)), it.q + 1); else cart.push({id, q:1}); saveCart(); toast('Додано в кошик 🛍'); };
+const addToCart = (id, v, q = 1, quiet) => { const it = cart.find(x => x.id === id && (x.v||'') === (v||'')); const m = maxQ(byId(id)); if (it) it.q = Math.min(m, it.q + q); else cart.push(v ? {id, v, q:Math.min(m,q)} : {id, q:Math.min(m,q)}); saveCart(); if (!quiet) toast('Додано в кошик 🛍'); };
 const cartSum = list => list.reduce((s,x) => s + (byId(x.id).price || 0) * x.q, 0);
 const renderCart = () => {
   const n = cart.reduce((s,x) => s + x.q, 0);
   $('#cartCnt').textContent = n; $('#cartCnt').hidden = !n;
-  $('#cartList').innerHTML = cart.length ? cart.map(x => { const p = byId(x.id); return `<div class="ci"><img src="${esc(p.imgs[0])}" alt=""><div><div class="t">${esc(p.title)}</div><div class="pr">${esc(money(p.price))}${p.status==='order'?' · під замовлення':''}</div></div>
-    <div class="qty"><button data-d="-1" data-id="${esc(p.id)}" aria-label="Менше">−</button><span>${x.q}</span><button data-d="1" data-id="${esc(p.id)}" aria-label="Більше" ${x.q>=maxQ(p)?'disabled style="opacity:.35"':''}>+</button></div></div>`; }).join('')
+  $('#cartList').innerHTML = cart.length ? cart.map(x => { const p = byId(x.id); return `<div class="ci"><img src="${esc(p.imgs[0])}" alt=""><div><div class="t">${esc(p.title)}${x.v?`<br><span class="vv">${esc(x.v)}</span>`:''}</div><div class="pr">${esc(money(p.price))}${p.status==='order'?' · під замовлення':''}</div></div>
+    <div class="qty"><button data-d="-1" data-k="${cart.indexOf(x)}" aria-label="Менше">−</button><span>${x.q}</span> <button data-d="1" data-k="${cart.indexOf(x)}" aria-label="Більше" ${x.q>=maxQ(p)?'disabled style="opacity:.35"':''}>+</button></div></div>`; }).join('')
     : '<p class="cempty">Кошик порожній — додайте щось чарівне ✨</p>';
   $('#cartSum').textContent = money(cartSum(cart));
   $('#cartOrder').disabled = !cart.length; $('#cartOrder').style.opacity = cart.length ? '' : '.5';
 };
-$('#cartList').addEventListener('click', e => { const b = e.target.closest('button[data-d]'); if (!b) return; const it = cart.find(x => x.id === b.dataset.id); it.q = Math.min(maxQ(byId(it.id)), it.q + +b.dataset.d); if (it.q < 1) cart = cart.filter(x => x !== it); saveCart(); });
+$('#cartList').addEventListener('click', e => { const b = e.target.closest('button[data-d]'); if (!b) return; const it = cart[+b.dataset.k]; it.q = Math.min(maxQ(byId(it.id)), it.q + +b.dataset.d); if (it.q < 1) cart = cart.filter(x => x !== it); saveCart(); });
 const sheet = (id, bg, open) => { $(id).hidden = !open; $(bg).hidden = !open; document.body.style.overflow = open ? 'hidden' : ''; };
 const openCart = () => { renderCart(); sheet('#cart', '#cartBg', true); };
 $('#cartBtn').addEventListener('click', openCart);
@@ -687,7 +691,7 @@ try { $('#cartNote').value = localStorage.getItem('mfb-note') || ''; } catch (e)
 $('#cartNote').addEventListener('input', () => { try { localStorage.setItem('mfb-note', $('#cartNote').value); } catch (e) {} });
 const orderText = (list, note) => {
   const base = location.protocol.startsWith('http') ? location.href.split('#')[0] : 'https://magicfrombritain.netlify.app/';
-  const lines = list.map((x,i) => { const p = byId(x.id); return `${i+1}. ${p.title}${x.q>1?` × ${x.q}`:''} — ${money(p.price == null ? null : p.price * x.q)}${p.status==='order'?' (під замовлення)':''}\n   ${base}#${p.id}`; });
+  const lines = list.map((x,i) => { const p = byId(x.id); return `${i+1}. ${p.title}${x.v?` (${x.v.replace(/^\S+ (?=[A-Z])/,'')})`:''}${x.q>1?` × ${x.q}`:''} — ${money(p.price == null ? null : p.price * x.q)}${p.status==='order'?' (під замовлення)':''}\n   ${base}#${p.id}`; });
   return `Привіт! Хочу замовити:\n${lines.join('\n')}\n\nРазом: ${money(cartSum(list))}${note ? `\nПобажання: ${note}` : ''}`;
 };
 let curText = '';
