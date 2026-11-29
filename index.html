@@ -91,9 +91,11 @@ header{position:sticky;top:0;z-index:20;padding:10px 14px}
 .price::before,.price::after{content:"";position:absolute;width:16px;height:16px;background:radial-gradient(circle at 0 100%,transparent 15.5px,var(--card) 16px)}
 .price::before{right:100%;top:0}
 .price::after{right:0;top:100%}
-.status{position:absolute;left:7px;top:7px;padding:3px 8px;border-radius:99px;font-size:11.5px;font-weight:700;color:var(--plum);background:rgba(255,255,255,.92)!important}
-.status.sold{background:var(--plum);color:#fff;border-color:transparent}
-.status.order{background:var(--wine);color:#fff;border-color:transparent}
+.status{position:absolute;left:7px;top:7px;padding:3px 8px;border-radius:99px;font-size:11.5px;font-weight:700;color:var(--plum);background:rgba(255,255,255,.94);border:0;backdrop-filter:none}
+.status.sold{background:var(--plum);color:#fff}
+.status.order{background:var(--wine);color:#fff}
+.status.last{background:#E9C77A;color:#3A1B0E;box-shadow:0 2px 8px rgba(122,74,18,.35)}
+.card.is-last{box-shadow:0 0 0 2px #E9C77A,0 8px 24px rgba(122,74,18,.18)}
 .price.ask{font-size:12px;padding-top:7px}
 .card.is-sold .ph img{filter:grayscale(.85);opacity:.7}
 .row{padding:10px 6px 8px;flex:1}
@@ -102,6 +104,8 @@ header{position:sticky;top:0;z-index:20;padding:10px 14px}
 .tags{display:flex;flex-wrap:wrap;gap:4px;padding:0 6px 8px}
 .tags span{padding:3px 8px;border-radius:99px;background:var(--chip);font-size:11.5px;color:#2F3B48}
 .note{margin:10px 4px 0;font-size:13px;color:var(--mute)}
+.findbox{margin-top:16px;padding:18px;border-radius:24px;background:#fff;border:2px dashed #E9C77A;box-shadow:0 8px 24px rgba(53,30,40,.06)}
+.findbox b{display:block;font:700 24px/1.1 "Cormorant Garamond",Georgia,serif;color:var(--plum)}.findbox p{margin:6px 0 12px;font-size:15px}
 .gift{margin-top:30px;border-radius:28px;padding:20px 0 20px;background:var(--wine);color:#F6E9EE}
 .gift h2{margin:0 20px 6px;font:700 30px/1.05 "Cormorant Garamond",Georgia,serif;color:#fff;text-wrap:balance}
 .gift>p{margin:0 20px 14px;font-size:15px}
@@ -261,6 +265,7 @@ footer{margin-top:26px;text-align:center;font-size:13px;color:var(--mute);paddin
     <div class="sec-title" id="catalog"><h2>Каталог</h2><span id="count"></span></div>
     <div class="chips" id="chips" role="group" aria-label="Категорії"></div>
     <div class="grid" id="grid"></div>
+    <div class="findbox"><b>Не знайшли, що шукали?</b><p>Можу знайти й замовити для вас у Британії конкретну книгу, видання, сувенір чи мерч Гаррі Поттера. Напишіть, що шукаєте, — пошукаю в charity shops, книгарнях і магазинах і скажу ціну.</p><button class="btn findbtn">Написати, що шукаю</button></div>
     
 
     <section class="gift" id="gift">
@@ -373,6 +378,7 @@ const SLIDES = [
   {img:'images/ornament.jpg', top:1, cat:'Ялинкові іграшки', tag:'На ялинку', title:'Іграшки з Гоґвортсу на вашу ялинку', text:'Дзеркало Еїналеж, Гоґвортс-експрес і Геґрід — офіційні, з Англії.'},
   {img:'images2/studio-entrance.jpg', cat:'Сувеніри', tag:'Warner Bros. Studio Tour', title:'Прямо зі студії Гаррі Поттера', text:'Я сама їжджу на студію під Лондоном і в магазин на King\'s Cross — тому все оригінальне.'},
   {img:'images/pm-hedwig.jpg', cat:'Під замовлення', tag:'Під замовлення', title:'Гедвіґа, капці, кружки — під вас', text:'Куплю в Британії спеціально для вас. Замовлення до 10 грудня.'},
+  {img:'images2/studio-castle.jpg', cat:null, find:1, tag:'Пошук під замовлення', title:'Шукаєте щось особливе?', text:'Конкретну книгу, видання, сувенір чи мерч — напишіть, і я пошукаю в Британії та привезу разом із посилкою.'},
   {img:'images2/xmas-cards.jpg', cat:null, link:'gift', tag:'Подарунок до замовлення', title:'Листівка й лист — у кожній посилці', text:'Британська різдвяна листівка на вибір або сюрпризом і лист у конверті з гербом Гоґвортсу. Відправка в середині грудня.'}
 ];
 
@@ -393,42 +399,42 @@ const PRODUCTS = [
    imgs:['images/orn-hagrid.jpg','images/orn-hagrid-tree.jpg','images/orn-hagrid-label.jpg'], cond:'Вживана, хороший стан', band:'Офіційна, Warner Bros.',
    tags:['Ялинкова іграшка','Ліцензійна','Геґрід'], origin:'Англія', year:'2018',
    desc:'Вживана, у хорошому стані, без пошкоджень — знахідка з британського charity shop. Мила фігурка Геґріда в мультяшному стилі — приблизно на долоню. Золота стрічка для підвішування. Офіційний ліцензійний товар: на спинці маркування TM & © WBEI.'},
-  {id:'pc-trio', cat:'Листівки', title:'Листівка «Гаррі, Рон і Герміона»', price:240, status:'in',
+  {id:'pc-trio', cat:'Листівки', title:'Листівка «Гаррі, Рон і Герміона»', price:240, status:'last',
    imgs:['images/pc-trio-tree.jpg','images/pc-trio.jpg','images/pc-trio-back.jpg'], cond:'Нова', band:'Warner Bros. Studio Tour London',
-   tags:['Studio Tour','Кадр з фільму','Лондон'], origin:'Warner Bros. Studio Tour London', year:'2019',
-   desc:'Офіційна листівка зі студії Warner Bros. Studio Tour London (The Making of Harry Potter): тріо з мітлою біля вікна Гоґвортсу. Чистий зворот — можна підписати й надіслати.'},
-  {id:'pc-triwizard', cat:'Листівки', title:'Листівка MinaLima «Тричаклунський кубок»', price:240, status:'in',
-   imgs:['images/pc-cup-tree.jpg','images/pc-cup.jpg','images/pc-cup-back.jpg'], cond:'Нова', band:'MinaLima, концепт-арт',
-   tags:['MinaLima','Концепт-арт','Келих вогню'], origin:'Лондон', year:'2022',
-   desc:'Листівка від студії MinaLima — графічних дизайнерів фільмів про Гаррі Поттера. Концепт-арт Тричаклунського кубка (Triwizard Cup) з фільму «Гаррі Поттер і Келих вогню».'},
+   tags:['Studio Tour','Кадр з фільму','Лондон'], origin:'Warner Bros. Studio Tour, Лондон', year:'2019',
+   desc:'Офіційна листівка зі студії Warner Bros. Studio Tour London (The Making of Harry Potter): тріо з мітлою біля вікна Гоґвортсу. Куплена в студії Warner Bros. під Лондоном. Чистий зворот — можна підписати й надіслати.'},
+  {id:'pc-triwizard', cat:'Листівки', title:'Листівка MinaLima «Тричаклунський кубок»', price:240, status:'last',
+   imgs:['images/pc-cup-tree.jpg','images/pc-cup.jpg','images/pc-cup-back.jpg'], cond:'Нова', band:'MinaLima, зі студії Warner Bros.',
+   tags:['MinaLima','Концепт-арт','Келих вогню'], origin:'Warner Bros. Studio Tour, Лондон', year:'2022',
+   desc:'Листівка від студії MinaLima — графічних дизайнерів фільмів про Гаррі Поттера. Концепт-арт Тричаклунського кубка (Triwizard Cup) з фільму «Гаррі Поттер і Келих вогню». Куплена в студії Warner Bros. Studio Tour під Лондоном.'},
   {id:'pc-edinburgh', cat:'Листівки', title:'Листівка «Единбург»', price:240, status:'in',
    imgs:['images/pc-edinburgh.jpg'], cond:'Нова', band:'Привезена з Единбурга',
    tags:['Единбург','Шотландія','Замок'], origin:'Единбург, Шотландія', year:'2026',
-   desc:'Подвійна панорама Единбурга: угорі — Единбурзький замок, підсвічений золотом на тлі вечірнього неба, внизу — дахи й шпилі Старого міста з годинниковою вежею готелю Balmoral і пагорбом Колтон-Хілл.\n\nСаме в Единбурзі Джоан Ролінґ писала перші книги про Гаррі Поттера, сидячи в місцевих кав\'ярнях, а кажуть, що замок на скелі надихнув її на образ Гоґвортсу. Чистий зворот — можна підписати й надіслати.'},
+   desc:'Подвійна панорама Единбурга: угорі — Единбурзький замок, підсвічений золотом на тлі вечірнього неба, внизу — дахи й шпилі Старого міста з годинниковою вежею готелю Balmoral і пагорбом Колтон-Хілл.\n\nСаме в Единбурзі Джоан Ролінґ писала перші книги про Гаррі Поттера, сидячи в місцевих кав\'ярнях, а кажуть, що замок на скелі надихнув її на образ Гоґвортсу. Купила сама в Единбурзі. Чистий зворот — можна підписати й надіслати.'},
   {id:'pc-oxford', cat:'Листівки', title:'Листівка «Оксфорд, Міст Зітхань»', price:240, status:'in',
-   imgs:['images/pc-oxford.jpg','images/pc-oxford-back.jpg'], cond:'Нова', band:'Chris Andrews, Оксфорд',
+   imgs:['images/pc-oxford.jpg','images/pc-oxford-back.jpg'], cond:'Нова', band:'Привезена з Оксфорда',
    tags:['Оксфорд','Англія','Romance of Oxford'], origin:'Оксфорд, Англія', year:'2026',
-   desc:'Міст Зітхань Гертфорд-коледжу — один із найвпізнаваніших куточків Оксфорда, у теплому вечірньому світлі, а під аркою видніється Шелдонський театр. Листівка з серії «The Romance of Oxford» від оксфордського видавця Chris Andrews.\n\nДля фанатів Гаррі Поттера Оксфорд — особливе місце: у його коледжах і Бодліанській бібліотеці знімали Велику залу, лікарняне крило й бібліотеку Гоґвортсу. Чистий зворот — можна підписати й надіслати.'},
-  {id:'pc-cow', cat:'Листівки', title:'Листівка «Waiting patiently for your call»', price:240, status:'in',
+   desc:'Міст Зітхань Гертфорд-коледжу — один із найвпізнаваніших куточків Оксфорда, у теплому вечірньому світлі, а під аркою видніється Шелдонський театр. Листівка з серії «The Romance of Oxford» від оксфордського видавця Chris Andrews.\n\nКупила її в Оксфорді, коли гуляла коледжами Крайст-Черч і Нью-Коледж — саме там знімали сцени з фільмів про Гаррі Поттера. Чистий зворот — можна підписати й надіслати.'},
+  {id:'pc-cow', badge:'Залишилось 2', max:2, cat:'Листівки', title:'Листівка «Waiting patiently for your call»', price:240, status:'last',
    imgs:['images/pc-cow.jpg'], cond:'Нова', band:'Шотландський гумор',
-   tags:['Шотландія','Гумор','Хайлендська корова'], origin:'Шотландія', year:'2026',
-   desc:'Кудлата хайлендська корова терпляче стоїть біля червоної телефонної будки на березі шотландського озера, а підпис — «Waiting patiently for your call» («Терпляче чекаю на твій дзвінок»). Два головні символи Британії на одній листівці — і дуже мила підказка зателефонувати тому, за ким сумуєш. Чистий зворот — можна підписати й надіслати.'},
-  {id:'pc-sheep', cat:'Листівки', title:'Листівка «Waiting for a letter from ewe»', price:240, status:'in',
+   tags:['Шотландія','Гумор','Хайлендська корова'], origin:'Единбург, Шотландія', year:'2026',
+   desc:'Кудлата хайлендська корова терпляче стоїть біля червоної телефонної будки на березі шотландського озера, а підпис — «Waiting patiently for your call» («Терпляче чекаю на твій дзвінок»). Два головні символи Британії на одній листівці — і дуже мила підказка зателефонувати тому, за ким сумуєш. Купила в Единбурзі, таких листівок у мене дві. Чистий зворот — можна підписати й надіслати.'},
+  {id:'pc-sheep', badge:'Залишилось 2', max:2, cat:'Листівки', title:'Листівка «Waiting for a letter from ewe»', price:240, status:'last',
    imgs:['images/pc-sheep.jpg'], cond:'Нова', band:'Шотландський гумор',
-   tags:['Шотландія','Гумор','Вівця'], origin:'Шотландія', year:'2026',
-   desc:'Шотландська вівця з чорною мордочкою чекає біля червоної поштової скриньки серед зелених пагорбів. Підпис — гра слів: «Waiting for a letter from ewe», де ewe (вівця) звучить як you («від тебе»). Ідеальна листівка, щоб надіслати комусь і отримати відповідь! Чистий зворот — можна підписати й надіслати.'},
+   tags:['Шотландія','Гумор','Вівця'], origin:'Единбург, Шотландія', year:'2026',
+   desc:'Шотландська вівця з чорною мордочкою чекає біля червоної поштової скриньки серед зелених пагорбів. Підпис — гра слів: «Waiting for a letter from ewe», де ewe (вівця) звучить як you («від тебе»). Ідеальна листівка, щоб надіслати комусь і отримати відповідь! Купила в Единбурзі, таких листівок у мене дві. Чистий зворот — можна підписати й надіслати.'},
   {id:'pc-marauders', badge:'Заброньовано', cat:'Листівки', title:'Листівка MinaLima «Мапа Мародерів»', price:240, status:'sold',
    imgs:['images/pc-map.jpg','images/pc-map-back.jpg'], cond:'Нова', band:'MinaLima, Prisoner of Azkaban',
-   tags:['MinaLima','Мапа Мародерів','Studio Tour'], origin:'Лондон', year:'2022',
+   tags:['MinaLima','Мапа Мародерів','Studio Tour'], origin:'Warner Bros. Studio Tour, Лондон', year:'2022',
    desc:'«Messrs Moony, Wormtail, Padfoot & Prongs are proud to present…» — обкладинка легендарної Мапи Мародерів з фільму «Гаррі Поттер і в\'язень Азкабану» від студії MinaLima, яка створювала всю графіку для фільмів. Пергаментний відтінок, Гоґвортс, Войовнича верба і сліди ніг, що розбігаються по краях.\n\nНа звороті — латинські написи по рамці і штамп «Mischief Managed» з відбитками ніг. Можна підписати й надіслати.'},
   {id:'pc-glenfinnan', cat:'Листівки', title:'Листівка «Віадук Гленфіннан»', price:240, status:'in',
-   imgs:['images/pc-glenfinnan-tree.jpg','images2/postcard-scotland.jpg','images/pc-baxter-back.jpg'], cond:'Нова', band:'Colin Baxter, Шотландія',
-   tags:['Шотландія','Colin Baxter','Віадук'], origin:'Шотландія', year:'2026',
-   desc:'Фотолистівка Colin Baxter: віадук Гленфіннан на лінії West Highland — той самий, яким у фільмах їде Гоґвортс-експрес.'},
+   imgs:['images/pc-glenfinnan-tree.jpg','images2/postcard-scotland.jpg','images/pc-baxter-back.jpg'], cond:'Нова', band:'Куплена в Гленфіннані',
+   tags:['Шотландія','Colin Baxter','Віадук'], origin:'Гленфіннан, Шотландія', year:'2026',
+   desc:'Фотолистівка Colin Baxter: віадук Гленфіннан на лінії West Highland — той самий, яким у фільмах їде Гоґвортс-експрес. Я була там сама і купила цю листівку в Гленфіннані, біля віадука.'},
   {id:'pc-steam', cat:'Листівки', title:'Листівка «Паровоз на віадуку»', price:240, status:'in',
-   imgs:['images/pc-steam-tree.jpg','images/pc-steam.jpg'], cond:'Нова', band:'Привезена з Шотландії',
-   tags:['Шотландія','Паровоз','Гори'], origin:'Шотландія', year:'2026',
-   desc:'Атмосферна листівка: паровоз у хмарах пари на віадуку Гленфіннан серед шотландських пагорбів.'},
+   imgs:['images/pc-steam-tree.jpg','images/pc-steam.jpg'], cond:'Нова', band:'Куплена в Гленфіннані',
+   tags:['Шотландія','Паровоз','Гори'], origin:'Гленфіннан, Шотландія', year:'2026',
+   desc:'Атмосферна листівка: паровоз у хмарах пари на віадуку Гленфіннан серед шотландських пагорбів — саме тут у фільмах проїжджає Гоґвортс-експрес. Купила її в Гленфіннані, біля того самого мосту.'},
   {id:'hbp-first', cat:'Книги', title:'Half-Blood Prince, перше британське видання 2005', price:600, status:'in',
    imgs:['images/hbp-tree.jpg','images/hbp.jpg','images/hbp-back.jpg','images/hbp-copyright.jpg','images/hbp-edge.jpg'], cond:'Вживана, добрий', band:'First Edition, Bloomsbury 2005',
    tags:['Перше видання','Тверда обкладинка','Bloomsbury'], origin:'Англія', year:'2005',
@@ -481,19 +487,19 @@ const PRODUCTS = [
    imgs:['images/keyring.jpg','images/keyring-back.jpg'], cond:'Новий', band:'Офіційний, Warner Bros.',
    tags:['Ґрифіндор','Брелок','Ліцензійний'], origin:'Англія', year:'2023',
    desc:'Мініатюрна копія знаменитого факультетського шарфа Ґрифіндору — бордовий трикотаж із золотими смужками і пухнастими китицями, зовсім як у Гаррі на першому курсі.\n\nБрелок на бронзовому кільці з ланцюжком і металевою підвіскою з написом «GRYFFINDOR» та маленьким червоним камінчиком. На звороті підвіски — маркування TM & © Warner Bros. Ent., тож це офіційний ліцензійний сувенір.\n\nПідійде на ключі, рюкзак чи сумку, а ще це ідеальний маленький подарунок у різдвяну панчоху для будь-якого ґрифіндорця. Новий.'},
-  {id:'tea-set', cat:'Смаколики', title:'Набір «Британське чаювання»', price:640, status:'in',
+  {id:'tea-set', food:1, cat:'Смаколики', title:'Набір «Британське чаювання»', price:640, status:'in',
    imgs:['images2/tea-set.jpg','images2/tea-trio.jpg','images2/tunnocks.jpg','images2/shortbread.jpg'], cond:'Новий', band:'Чай + вафлі + шортбред',
    tags:['Вигідніше на 70 ₴','3 смаколики','Подарунок'], origin:'Англія та Шотландія', year:'термін до 2027',
    desc:'Справжнє британське чаювання в одній коробці — як у затишному англійському будиночку зимового вечора. Ідеальний різдвяний подарунок для тих, хто любить чай і солодке.\n\nУ наборі:\n☕ Чай Yorkshire Tea Brew, 40 пакетиків — смак на вибір: Cherry Bakewell (вишня й мигдаль), Sticky Toffee (ірискова карамель) або Malty Biscuit (солодове печиво).\n🍫 Вафлі Tunnock\'s Caramel, 8 шт. — шотландська класика з карамеллю в молочному шоколаді.\n🍪 Шортбред Paterson\'s Royal Edinburgh, 20 шт. — розсипчасте вершкове печиво з Шотландії.\n\nОкремо — 710 ₴, у наборі — 640 ₴. Пакую по-різдвяному, разом з листівкою. Напишіть, який смак чаю обрати.'},
-  {id:'tunnocks', cat:'Смаколики', title:'Вафлі Tunnock\'s Caramel, 8 шт.', price:290, status:'in',
+  {id:'tunnocks', food:1, cat:'Смаколики', title:'Вафлі Tunnock\'s Caramel, 8 шт.', price:290, status:'in',
    imgs:['images2/tunnocks.jpg','images2/tunnocks-back.jpg'], cond:'Нові', band:'Tunnock\'s, Шотландія',
    tags:['Шотландія','8 × 30 г','Карамель'], origin:'Шотландія (Glasgow)', year:'термін до травня 2027',
    desc:'Легендарні шотландські вафлі Tunnock\'s — їх роблять у містечку Аддінгстон біля Глазго ще з 1950-х, і для шотландців це смак дитинства. Хрусткі вафельні шари, тягуча карамель і справжній молочний шоколад, у впізнаваній червоно-золотій смугастій обгортці з усміхненим хлопчиком. В упаковці 8 вафель по 30 г — якраз поділитися з родиною за різдвяним чаєм. Термін придатності — до травня 2027 року. Склад: молоко, пшениця, соя.'},
-  {id:'yorkshire-tea', cat:'Смаколики', title:'Чай Yorkshire Tea Brew, 3 смаки', price:270, status:'in',
+  {id:'yorkshire-tea', food:1, cat:'Смаколики', title:'Чай Yorkshire Tea Brew, 3 смаки', price:270, status:'in',
    imgs:['images2/tea-trio.jpg','images2/tea-cherry.jpg','images2/tea-toffee.jpg','images2/tea-biscuit.jpg','images2/tea-info.jpg'], cond:'Новий', band:'Taylors of Harrogate, Йоркшир',
    tags:['40 пакетиків','Чорний чай','3 смаки'], origin:'Гарроґейт, Йоркшир', year:'термін до 2028',
    desc:'Yorkshire Tea — один із найулюбленіших чаїв Британії, його роблять у Гарроґейті, Йоркшир. Лімітована лінійка Brew — це міцний чорний чай із натуральними ароматами британських десертів. Найсмачніше по-англійськи: з молоком. Обирайте смак:\n\n🍒 Cherry Bakewell Brew — на смак як пиріг Бейквелл, класика англійських чаювань: пісочне тісто, вишневий джем і мигдальний франжипан. Солодкий, ягідний, з мигдальною ніжністю.\n\n🍮 Sticky Toffee Brew — як ложка теплого стікі-тофі-пудингу: густа ірискова карамель, вершковість і глибокий насичений смак. Найдесертніший із трьох.\n\n🍪 Malty Biscuit Brew — наче вмочили печиво в чай: солодові, злегка підсмажені нотки й затишний «печивний» смак — і жодних крихт на светрі.\n\nУ коробці 40 пакетиків (112 г). Заварювати окропом 4–5 хвилин, з молоком або без. Склад: чорний чай, натуральний ароматизатор. Термін придатності — до 2028 року. Напишіть, який смак і скільки коробок.'},
-  {id:'shortbread', cat:'Смаколики', title:'Шотландський шортбред Paterson\'s Royal Edinburgh', price:150, status:'in',
+  {id:'shortbread', food:1, cat:'Смаколики', title:'Шотландський шортбред Paterson\'s Royal Edinburgh', price:150, status:'in',
    imgs:['images2/shortbread.jpg','images2/shortbread-back.jpg'], cond:'Новий', band:'Paterson\'s, Шотландія',
    tags:['Шотландія','20 шт.','Вершкове масло'], origin:'Шотландія', year:'2026',
    desc:'Справжній шотландський шортбред — пісочне печиво, яке в Шотландії печуть століттями і без якого там не обходиться жодне Різдво і жоден Гоґманей (шотландський Новий рік). Paterson\'s випікає його в Шотландії з 1895 року за сімейними рецептами.\n\nКласичні «пальчики» з дірочками зверху: повільно випечені, розсипчасті й буквально тануть у роті, з насиченим вершково-масляним смаком. Простий склад — борошно, вершкове масло, цукор і дрібка солі, без штучних барвників, ароматизаторів і консервантів.\n\nНайкраще смакує з чашкою чаю — спробуйте разом з нашим Yorkshire Tea. А коробка в червону шотландську клітинку з Единбурзьким замком і оленем сама по собі як різдвяний подарунок.\n\nУ коробці 20 печив (2 упаковки по 150 г, разом 300 г). Підходить вегетаріанцям. Містить пшеницю (глютен) і молоко.'},
@@ -521,11 +527,11 @@ const PRODUCTS = [
    imgs:['images/frog-bright.jpg','images/frog-stump.jpg','images/frog-shop.jpg'], cond:'Нова, запакована', band:'Офіційна, Harry Potter Shop',
    tags:['150 г','Картка 3D','Молочний шоколад'], origin:'Harry Potter Shop, Лондон', year:'2026',
    desc:'Та сама шоколадна жаба з візка в Гоґвортс-експресі, яку Рон купував Гаррі в їхню першу поїздку до школи! Цільна жаба з молочного шоколаду (близько 150 г) у п\'ятикутній коробочці, розписаній золотими візерунками, — точнісінько як у фільмі.\n\n🃏 Усередині — колекційна картка чарівника з об\'ємним 3D-ефектом: портрет рухається, якщо нахилити картку. Яка саме картка трапиться — сюрприз: це може бути засновник одного з факультетів (Ґодрик Ґрифіндор, Салазар Слизерин, Гельґа Гафелпаф, Ровена Рейвенклов), Албус Дамблдор, Ґілдерой Локарт, Мерлін, Ґаррік Олівандер, Берті Бот та інші. Фанати збирають їх роками.\n\nОфіційний товар з магазину Harry Potter. Ідеальний подарунок під ялинку і для дитини, і для дорослого фаната. Нова, у заводській плівці. Залишилась 1 штука — якщо хочете більше, напишіть, спробую дозамовити.\n\nСклад: молочний шоколад (цукор, сухе молоко, какао-масло, какао терте, соєвий лецитин, ваніль). Містить молоко й сою, може містити сліди горіхів.'},
-  {id:'choc-small', cat:'Під замовлення', title:'Шоколад Cadbury Dairy Milk, 110–120 г', price:170, status:'order',
+  {id:'choc-small', food:1, cat:'Під замовлення', title:'Шоколад Cadbury Dairy Milk, 110–120 г', price:170, status:'order',
    imgs:['images/choc-classic.jpg','images/choc-caramel.jpg','images/choc-fruitnut.jpg'], cond:'Новий, британський', band:'Cadbury, Велика Британія',
    tags:['3 смаки','Смаколики','Британський'], origin:'Англія', year:'термін до 2027',
    desc:'Той самий британський Cadbury, яким пахне Різдво в Англії, — ніжний, вершковий, зовсім не такий, як у наших супермаркетах. На вибір три смаки: Classic — класичний молочний (110 г), Caramel — з тягучою карамельною начинкою (120 г), Fruit & Nut — з родзинками й мигдалем (110 г). Чудове доповнення до подарунка або солодкий сюрприз у різдвяну панчоху. Напишіть, який смак і скільки плиток. Термін придатності — до 2027 року. Склад: молоко; може містити горіхи та пшеницю.'},
-  {id:'choc-big', cat:'Під замовлення', title:'Шоколад Cadbury Dairy Milk, велика плитка 180 г', price:220, status:'order',
+  {id:'choc-big', food:1, cat:'Під замовлення', title:'Шоколад Cadbury Dairy Milk, велика плитка 180 г', price:220, status:'order',
    imgs:['images/choc-big.jpg','images/choc-big-back.jpg'], cond:'Новий, британський', band:'Cadbury, Велика Британія',
    tags:['180 г','Classic','Смаколики'], origin:'Англія', year:'термін до 2027',
    desc:'Велика плитка класичного Cadbury Dairy Milk — 180 г, 9 порцій, якраз щоб поділитися за різдвяним чаєм або залишити собі на всі свята. Той самий кремовий британський смак, по який українці просять привезти з Англії. Термін придатності — до березня 2027 року. Склад: молоко; може містити горіхи та пшеницю.'}
@@ -542,7 +548,7 @@ document.querySelectorAll('.tg').forEach(a => a.href = tgLink('Привіт! М�
 const slides = $('#slides'), dots = $('#dots');
 slides.innerHTML = SLIDES.map((s,i) => `<div class="slide" role="group" aria-label="${i+1} з ${SLIDES.length}">
   <img src="${esc(s.img)}" style="${s.pos?`object-position:${esc(s.pos)}`:''}" alt="" ${i?'loading="lazy"':''}>
-  <div class="panel glass ${s.top?'top':''}"><span class="tag">${esc(s.tag)}</span><h2>${esc(s.title)}</h2><p>${esc(s.text)}</p>${s.cat?`<button class="go" data-cat="${esc(s.cat)}">Дивитись →</button>`:s.link?`<a class="go" href="#${esc(s.link)}" style="display:inline-flex;align-items:center;text-decoration:none">Детальніше →</a>`:''}</div></div>`).join('');
+  <div class="panel glass ${s.top?'top':''}"><span class="tag">${esc(s.tag)}</span><h2>${esc(s.title)}</h2><p>${esc(s.text)}</p>${s.find?`<button class="go findbtn">Написати, що шукаю →</button>`:s.cat?`<button class="go" data-cat="${esc(s.cat)}">Дивитись →</button>`:s.link?`<a class="go" href="#${esc(s.link)}" style="display:inline-flex;align-items:center;text-decoration:none">Детальніше →</a>`:''}</div></div>`).join('');
 slides.addEventListener('click', e => { const b = e.target.closest('.go'); if (!b) return; cat = b.dataset.cat; renderGrid(); document.getElementById('catalog').scrollIntoView({behavior:'smooth'}); });
 dots.innerHTML = SLIDES.map((_,i) => `<button aria-label="Банер ${i+1}" data-i="${i}"></button>`).join('');
 let cur = 0;
@@ -556,11 +562,11 @@ mark(); restart();
 
 /* каталог */
 let cat = 'Усі';
-const card = p => `<a class="card ${p.status==='sold'?'is-sold':''}" href="#${esc(p.id)}">
+const card = p => `<a class="card ${p.status==='sold'?'is-sold':p.status==='last'?'is-last':''}" href="#${esc(p.id)}">
   <div class="media">
     <div class="ph"><img src="${esc(p.imgs[0])}" alt="${esc(p.title)}" loading="lazy"></div>
     <span class="price">${p.price==null?'? ₴':esc(money(p.price))}</span>
-    <span class="status glass ${p.status}">${p.badge||STATUS[p.status]}</span>
+    <span class="status ${p.status}">${p.badge||STATUS[p.status]}</span>
     <div class="band">${esc(p.band)}</div>
   </div>
   <div class="row"><h3>${esc(p.title)}</h3></div>
@@ -594,7 +600,7 @@ const showProduct = p => {
       <div class="gal" id="pgal">${p.imgs.map((s,i) => `<img src="${esc(s)}" alt="${esc(p.title)} — фото ${i+1}" data-i="${i}">`).join('')}</div>
     </div>
     <div class="sheet">
-      <span class="tag" style="${p.status==='sold'?'background:#351E28':''}">${p.badge||STATUS[p.status]}</span>
+      <span class="tag" style="${p.status==='sold'?'background:#351E28':p.status==='last'?'background:#E9C77A;color:#3A1B0E':''}">${p.badge||STATUS[p.status]}</span>
       <h1>${esc(p.title)}</h1>
       <div class="big">${esc(money(p.price))}</div>
       <dl><dt>Стан</dt><dd>${esc(p.cond)}</dd><dt>Звідки</dt><dd>${esc(p.origin)}</dd><dt>Рік / термін</dt><dd>${esc(p.year)}</dd><dt>Категорія</dt><dd>${esc(p.cat)}</dd></dl>
@@ -610,7 +616,7 @@ const showProduct = p => {
   const inC = () => cart.some(x => x.id === p.id);
   $('#addBtn').textContent = inC() ? '✓ У кошику' : 'У кошик';
   $('#addBtn').onclick = () => { if (inC()) return openCart(); addToCart(p.id); $('#addBtn').textContent = '✓ У кошику'; };
-  $('#back').addEventListener('click', () => { location.hash = 'catalog'; });
+  $('#back').addEventListener('click', () => { if (cameFromHome) history.back(); else location.hash = 'catalog'; });
   const g = $('#pgal'), n = p.imgs.length;
   const sync = () => { const i = Math.round(g.scrollLeft / (g.clientWidth + 10)); document.querySelectorAll('.gwrap .bars i').forEach((b,k)=>b.classList.toggle('on',k<=i)); const c=document.querySelector('.gcount'); if(c) c.textContent=(i+1)+' / '+n; };
   g.addEventListener('scroll', sync, {passive:true});
@@ -618,14 +624,18 @@ const showProduct = p => {
   document.title = p.title + ' — Magic from Britain';
   scrollTo(0, 0);
 };
+let homeY = null, cameFromHome = false;
+try { history.scrollRestoration = 'manual'; } catch (e) {}
 const route = () => {
   const id = location.hash.slice(1);
   const p = PRODUCTS.find(x => x.id === id);
-  if (p) return showProduct(p);
+  if (p) { if (!$('#home').hidden) { homeY = scrollY; cameFromHome = true; } return showProduct(p); }
+  cameFromHome = false;
   $('#home').hidden = false; $('#product').hidden = true; $('#buy').hidden = true;
   document.title = 'Magic from Britain';
   const el = id && document.getElementById(id);
-  if (el) requestAnimationFrame(() => el.scrollIntoView()); else if (!id || id === 'top') scrollTo(0, 0);
+  if (homeY != null && (!id || id === 'catalog')) { const y = homeY; homeY = null; requestAnimationFrame(() => scrollTo(0, y)); }
+  else if (el) requestAnimationFrame(() => el.scrollIntoView()); else if (!id || id === 'top') scrollTo(0, 0);
 };
 addEventListener('hashchange', route);
 
@@ -655,7 +665,7 @@ try { cart = JSON.parse(localStorage.getItem('mfb-cart') || '[]').filter(x => PR
 const saveCart = () => { try { localStorage.setItem('mfb-cart', JSON.stringify(cart)); } catch (e) {} renderCart(); };
 const byId = id => PRODUCTS.find(p => p.id === id);
 const toast = t => { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 1800); };
-const maxQ = p => p.max || (p.status !== 'last' && (p.cat === 'Смаколики' || p.cat === 'Під замовлення') ? 20 : 1);
+const maxQ = p => p.max || (p.food && p.status !== 'last' ? 20 : 1);   // кількість лише для смаколиків
 const addToCart = id => { const it = cart.find(x => x.id === id); if (it) it.q = Math.min(maxQ(byId(id)), it.q + 1); else cart.push({id, q:1}); saveCart(); toast('Додано в кошик 🛍'); };
 const cartSum = list => list.reduce((s,x) => s + (byId(x.id).price || 0) * x.q, 0);
 const renderCart = () => {
@@ -690,6 +700,7 @@ $('#chX').addEventListener('click', () => sheet('#choose', '#chBg', false));
 $('#chBg').addEventListener('click', () => sheet('#choose', '#chBg', false));
 addEventListener('keydown', e => { if (e.key === 'Escape') { sheet('#cart', '#cartBg', false); sheet('#choose', '#chBg', false); } });
 renderCart();
+document.addEventListener('click', e => { if (e.target.closest('.findbtn')) openChoose('Привіт! Шукаю в Британії: …\n(назва книги, видання чи річ — і бюджет, якщо є)'); });
 
 route();
 
