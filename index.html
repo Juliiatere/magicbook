@@ -168,7 +168,9 @@ footer{margin-top:26px;text-align:center;font-size:13px;color:var(--mute);paddin
 .drawer nav a:active,.drawer nav a:hover{background:rgba(183,209,234,.45)}
 
 /* сторінка товару */
-.pv{padding-bottom:96px}
+.pv{padding-bottom:0}
+body:has(#buy:not([hidden])) .wrap{padding-bottom:100px}
+body:has(#product:not([hidden])) footer{margin-top:18px}
 .back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:99px;border:0;font-weight:600;color:var(--plum);margin:4px 0 10px;position:sticky;top:78px;z-index:12;box-shadow:0 6px 18px rgba(53,30,40,.15);background:rgba(255,255,255,.88)}
 .pv .gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:26px}
 .pv .gal::-webkit-scrollbar{display:none}
@@ -229,6 +231,13 @@ footer{margin-top:26px;text-align:center;font-size:13px;color:var(--mute);paddin
 .del:active{background:rgba(93,30,51,.08)}
 .cempty{padding:20px 0;text-align:center;color:var(--mute)}
 .cnote{display:block;margin-top:12px;font-size:13.5px;color:var(--mute)}.cnote textarea{display:block;width:100%;margin-top:6px;padding:10px 12px;border:1px solid #E2D6DB;border-radius:14px;font:16px/1.4 Manrope,sans-serif;color:var(--ink);resize:vertical}
+.upsell{margin-top:14px}.upsell>b{display:block;font-size:14px;color:var(--plum);margin:0 2px 8px}
+.ups{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 2px}.ups::-webkit-scrollbar{display:none}
+.up{flex:0 0 138px;display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:16px;background:var(--chip)}
+.up img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px}
+.up span{font-size:12.5px;font-weight:600;line-height:1.25;color:var(--ink);flex:1}
+.up div{display:flex;justify-content:space-between;align-items:center}.up em{font-style:normal;font-weight:700;font-size:13px;color:var(--wine)}
+.up button{width:32px;height:32px;border:0;border-radius:10px;background:var(--wine);color:#fff;font-size:18px;font-weight:700}
 .cdisc{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;margin:12px 2px 0;font-size:13.5px;color:var(--mute)}.cdisc .ok{color:var(--wine);font-weight:700}
 .ctot{display:flex;justify-content:space-between;align-items:baseline;margin:14px 2px 4px;font-size:16px}.ctot b{font:800 24px/1 Manrope,sans-serif;color:var(--wine)}
 .cinfo{font-size:13px;color:var(--mute);margin:6px 2px 12px}
@@ -394,6 +403,7 @@ footer{margin-top:26px;text-align:center;font-size:13px;color:var(--mute);paddin
 <aside class="csheet" id="cart" hidden aria-label="Кошик">
   <div class="chead"><b class="serif">Кошик</b><button class="icon-btn" id="cartX" aria-label="Закрити кошик"><svg width="18" height="18" viewBox="0 0 24 24" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="cartList"></div>
+  <div class="upsell" id="upsell"></div>
   <label class="cnote">Побажання (листівка, підписати лист, розмір, смак)
     <textarea id="cartNote" rows="2" placeholder="Напр.: листівка з поштовою скринькою, лист підписати для Марії"></textarea></label>
   <div class="cdisc" id="cartDisc"></div>
@@ -761,11 +771,14 @@ const renderCart = () => {
   $('#cartList').innerHTML = cart.length ? cart.map(x => { const p = byId(x.id); return `<div class="ci"><img src="${esc(p.imgs[0])}" alt=""><div><div class="t">${esc(p.title)}${x.v?`<br><span class="vv">${esc(x.v)}</span>`:''}</div><div class="pr">${esc(money(p.price))}${p.status==='order'?' · під замовлення':''}</div></div>
     <div class="cact">${maxQ(p) > 1 ? `<div class="qty"><button data-d="-1" data-k="${cart.indexOf(x)}" aria-label="Менше">−</button><span>${x.q}</span><button data-d="1" data-k="${cart.indexOf(x)}" aria-label="Більше" ${x.q>=maxQ(p)?'disabled style="opacity:.35"':''}>+</button></div>` : ''}<button class="del" data-del="${cart.indexOf(x)}" aria-label="Видалити з кошика"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></div></div>`; }).join('')
     : '<p class="cempty">Кошик порожній — додайте щось чарівне ✨</p>';
+  const ups = UPSELL.map(byId).filter(p => p && p.status !== 'sold' && !cart.some(x => x.id === p.id)).slice(0,3);
+  $('#upsell').innerHTML = cart.length && ups.length ? `<b>Додайте до посилки смаколик ☕</b><div class="ups">${ups.map(p => `<div class="up"><img src="${esc(p.imgs[0])}" alt=""><span>${esc(p.title)}</span><div><em>${esc(money(p.price))}</em><button data-up="${esc(p.id)}" aria-label="Додати ${esc(p.title)}">+</button></div></div>`).join('')}</div>` : '';
   const sub = cartSum(cart), dsc = discount(sub);
   $('#cartSum').textContent = money(sub - dsc);
   $('#cartDisc').innerHTML = !cart.length ? '' : dsc ? `<span>Сума ${esc(money(sub))}</span><span class="ok">−10% знижка: −${esc(money(dsc))}</span>` : `<span>Додайте ще на ${esc(money(DISC_FROM - sub))} — і отримаєте знижку 10% 🎁</span>`;
   $('#cartOrder').disabled = !cart.length; $('#cartOrder').style.opacity = cart.length ? '' : '.5';
 };
+$('#upsell').addEventListener('click', e => { const b = e.target.closest('button[data-up]'); if (!b) return; const p = byId(b.dataset.up); if (p.variants) { sheet('#cart', '#cartBg', false); location.hash = p.id; toast('Оберіть смак ☝️'); } else addToCart(p.id); });
 $('#cartList').addEventListener('click', e => { const d = e.target.closest('button[data-del]'); if (d) { cart.splice(+d.dataset.del, 1); saveCart(); return; } const b = e.target.closest('button[data-d]'); if (!b) return; const it = cart[+b.dataset.k]; it.q = Math.min(maxQ(byId(it.id)), it.q + +b.dataset.d); if (it.q < 1) cart = cart.filter(x => x !== it); saveCart(); });
 const sheet = (id, bg, open) => { $(id).hidden = !open; $(bg).hidden = !open; document.body.style.overflow = open ? 'hidden' : ''; };
 const openCart = () => { renderCart(); sheet('#cart', '#cartBg', true); };
@@ -775,6 +788,7 @@ $('#cartBg').addEventListener('click', () => sheet('#cart', '#cartBg', false));
 try { $('#cartNote').value = localStorage.getItem('mfb-note') || ''; } catch (e) {}
 $('#cartNote').addEventListener('input', () => { try { localStorage.setItem('mfb-note', $('#cartNote').value); } catch (e) {} });
 const DISC_FROM = 1000, DISC = .10;
+const UPSELL = ['shortbread','tunnocks','yorkshire-tea','cadbury-santa','choc-big'];   // що пропонувати в кошику
 const discount = s => s >= DISC_FROM ? Math.round(s * DISC) : 0;
 const orderText = (list, note) => {
   const base = location.protocol.startsWith('http') ? location.href.split('#')[0] : 'https://magicfrombritain.netlify.app/';
@@ -793,7 +807,6 @@ addEventListener('keydown', e => { if (e.key === 'Escape') { sheet('#cart', '#ca
 renderCart();
 document.addEventListener('click', e => { if (e.target.closest('.findbtn')) openChoose('Привіт! Шукаю в Британії: …\n(назва книги, видання чи річ — і бюджет, якщо є)'); });
 
-route();
 
 /* магія за кадром */
 const CLIPS = [{"v": "hogwarts-snow", "t": "Засніжений Гоґвортс", "f": "Цей величезний макет замку знімали для зовнішніх кадрів Гоґвортсу у фільмах. Взимку його вкривають «снігом»."}, {"v": "greathall-xmas", "t": "Велика зала на Різдво", "f": "Справжня декорація Великої зали — з ялинками й вінками, як на різдвяному бенкеті."}, {"v": "weasley", "t": "Магазин жартів Візлів", "f": "Фасад крамниці близнюків у Косому провулку з «Напівкровного принца»."}, {"v": "buckbeak", "t": "Бакбік", "f": "Гіпогриф із «В'язня Азкабану» — уклоніться, перш ніж підходити 😉"}, {"v": "erised", "t": "Дзеркало Еїналеж", "f": "Дзеркало, яке показує найпотаємніше бажання серця. Гаррі побачив у ньому батьків."}, {"v": "burrow", "t": "Кухня в «Норі»", "f": "Затишна кухня родини Візлі, де місис Візлі готує для всієї родини, а посуд миється сам."}, {"v": "knight-bus", "t": "Лицарський автобус", "f": "Фіолетовий триповерховий автобус для чарівників, що заблукали."}, {"v": "dursley-letters", "t": "Листи з Гоґвортсу", "f": "Вітальня Дурслів, куди крізь камін летять сотні запрошень до школи."}, {"v": "glenfinnan-train", "t": "Віадук Гленфіннан", "f": "Справжній міст у Шотландії, яким у фільмах їде Гоґвортс-експрес. Знімала сама."}];
@@ -843,6 +856,7 @@ $('#closeBtn').addEventListener('click', () => setMenu(false));
 $('#scrim').addEventListener('click', () => setMenu(false));
 $('#drawer').addEventListener('click', e => { if (e.target.closest('nav a')) setMenu(false); });
 addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+route();
 }
 </script>
 </body>
