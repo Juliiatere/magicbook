@@ -48,11 +48,14 @@ header{position:sticky;top:0;z-index:20;padding:10px 14px}
 .bar{max-width:452px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;border-radius:22px;box-shadow:0 8px 30px rgba(53,30,40,.08)}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;flex:1}
 .seal{width:44px;height:44px;flex:none}.seal svg{display:block}
-.logo b{display:block;font:700 21px/1 "Cormorant Garamond",Georgia,serif;color:var(--plum)}
+.logo>span:last-child{min-width:0;overflow:hidden}
+.logo b{display:block;font:700 clamp(18px,5.8vw,22px)/1 "Cormorant Garamond",Georgia,serif;color:var(--plum);-webkit-text-stroke:.45px var(--plum);letter-spacing:.1px;white-space:nowrap}
 .logo small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;font-size:12px;color:var(--mute);margin-top:2px}
 .icon-btn{width:44px;height:44px;border-radius:14px;border:0;background:var(--plum);display:grid;place-items:center;flex:none}
 .icon-btn:focus-visible,.btn:focus-visible,.chip:focus-visible,a:focus-visible{outline:3px solid var(--wine);outline-offset:2px}
 /* банери */
+.countdown{display:block;margin:2px 0 8px;padding:10px 14px;border-radius:18px;background:var(--wine);color:#fff;font-size:14px;line-height:1.3;text-align:center}
+.countdown b{font-variant-numeric:tabular-nums;color:#F6E3B4}
 .hero{margin-top:6px;position:relative}
 .slides{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:var(--r)}
 .slides::-webkit-scrollbar{display:none}
@@ -226,6 +229,7 @@ footer{margin-top:26px;text-align:center;font-size:13px;color:var(--mute);paddin
 .del:active{background:rgba(93,30,51,.08)}
 .cempty{padding:20px 0;text-align:center;color:var(--mute)}
 .cnote{display:block;margin-top:12px;font-size:13.5px;color:var(--mute)}.cnote textarea{display:block;width:100%;margin-top:6px;padding:10px 12px;border:1px solid #E2D6DB;border-radius:14px;font:16px/1.4 Manrope,sans-serif;color:var(--ink);resize:vertical}
+.cdisc{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;margin:12px 2px 0;font-size:13.5px;color:var(--mute)}.cdisc .ok{color:var(--wine);font-weight:700}
 .ctot{display:flex;justify-content:space-between;align-items:baseline;margin:14px 2px 4px;font-size:16px}.ctot b{font:800 24px/1 Manrope,sans-serif;color:var(--wine)}
 .cinfo{font-size:13px;color:var(--mute);margin:6px 2px 12px}
 .otext{white-space:pre-wrap;font:13px/1.45 Manrope,sans-serif;background:var(--chip);color:var(--ink);border-radius:14px;padding:10px 12px;max-height:150px;overflow:auto;margin:0 0 12px}
@@ -253,7 +257,7 @@ footer{margin-top:26px;text-align:center;font-size:13px;color:var(--mute);paddin
         <path stroke-width="1.6" d="M26.4 15.2 19 25.2h5l-1.8 8 7.9-10.6h-5z"/>
         <path stroke-width="1" d="M13 9.5c1.6-1.3 3.4-2.2 5.2-2.7" opacity=".6"/>
       </svg></span>
-      <span><b>Magic from Britain</b><small>чарівні речі з Англії й Шотландії</small></span>
+      <span><b>Magic from Britain <span style="font-size:.8em">🇬🇧</span></b><small>чарівні речі з Англії й Шотландії</small></span>
     </a>
     <button class="icon-btn hbtn cartbtn" id="cartBtn" aria-label="Кошик">
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.3 11.2a2 2 0 0 1-2 1.8H8.3a2 2 0 0 1-2-1.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
@@ -288,6 +292,7 @@ footer{margin-top:26px;text-align:center;font-size:13px;color:var(--mute);paddin
 <main class="wrap" id="top">
   <!-- ГОЛОВНА -->
   <div id="home">
+    <div class="countdown" id="countdown" hidden></div>
     <div class="hero">
       <div class="slides" id="slides"></div>
       <div class="dots" id="dots"></div>
@@ -335,14 +340,14 @@ footer{margin-top:26px;text-align:center;font-size:13px;color:var(--mute);paddin
 
     <div class="info">
       <section class="glass" id="delivery">
-        <h2>Доставка</h2>
-        <p>Я збираю всі замовлення й відправляю їх з Великої Британії <b>однією посилкою приблизно в середині грудня</b>, щоб подарунки встигли до Різдва.</p>
+        <h2>Доставка в Україну 🇺🇦</h2>
+        <p><b>Відправляю тільки в Україну.</b> Я збираю всі замовлення й відправляю їх з Великої Британії <b>однією посилкою приблизно в середині грудня</b>, щоб подарунки встигли до Різдва.</p>
         <ul><li><b>Доставка з Британії до України вже входить у ціну</b> — нічого доплачувати не потрібно.</li><li><b>По Україні</b> — службою доставки, за тарифами перевізника, оплачує покупець.</li><li>Бронь діє до дня відправки.</li><li>Кожне замовлення пакую по-різдвяному і кладу святкову листівку 🎄</li><li>Книги додатково загортаю в захисну плівку.</li></ul>
       </section>
       <section class="glass" id="payment">
         <h2>Оплата</h2>
         <p>Додайте речі в кошик і натисніть «Оформити замовлення» — оберіть Telegram, Instagram чи Threads, і я отримаю ваш список. Підтверджу наявність і надішлю реквізити.</p>
-        <ul><li>Бронювання — після передоплати.</li><li>Решта — до відправки посилки з Британії.</li></ul>
+        <ul><li><b>Товари в наявності</b> — оплата в день, коли я відправляю посилку з Британії. До того часу річ заброньована за вами.</li><li><b>Під замовлення</b> — повна оплата одразу, бо я купую річ спеціально для вас.</li><li>🎁 <b>Знижка 10%</b> на замовлення від 1 000 ₴ — рахується в кошику автоматично.</li></ul>
       </section>
       <section class="glass" id="condition">
         <h2>Стан речей</h2>
@@ -391,8 +396,9 @@ footer{margin-top:26px;text-align:center;font-size:13px;color:var(--mute);paddin
   <div id="cartList"></div>
   <label class="cnote">Побажання (листівка, підписати лист, розмір, смак)
     <textarea id="cartNote" rows="2" placeholder="Напр.: листівка з поштовою скринькою, лист підписати для Марії"></textarea></label>
+  <div class="cdisc" id="cartDisc"></div>
   <div class="ctot"><span>Разом</span><b id="cartSum">0 ₴</b></div>
-  <p class="cinfo">Доставка з Британії вже в ціні. По Україні — за тарифами перевізника. 🎁 Листівка й лист — у подарунок.</p>
+  <p class="cinfo">Доставка з Британії в Україну вже в ціні. По Україні — за тарифами перевізника. 🎁 Листівка й лист — у подарунок.</p>
   <button class="btn" id="cartOrder">Оформити замовлення</button>
 </aside>
 
@@ -755,7 +761,9 @@ const renderCart = () => {
   $('#cartList').innerHTML = cart.length ? cart.map(x => { const p = byId(x.id); return `<div class="ci"><img src="${esc(p.imgs[0])}" alt=""><div><div class="t">${esc(p.title)}${x.v?`<br><span class="vv">${esc(x.v)}</span>`:''}</div><div class="pr">${esc(money(p.price))}${p.status==='order'?' · під замовлення':''}</div></div>
     <div class="cact">${maxQ(p) > 1 ? `<div class="qty"><button data-d="-1" data-k="${cart.indexOf(x)}" aria-label="Менше">−</button><span>${x.q}</span><button data-d="1" data-k="${cart.indexOf(x)}" aria-label="Більше" ${x.q>=maxQ(p)?'disabled style="opacity:.35"':''}>+</button></div>` : ''}<button class="del" data-del="${cart.indexOf(x)}" aria-label="Видалити з кошика"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></div></div>`; }).join('')
     : '<p class="cempty">Кошик порожній — додайте щось чарівне ✨</p>';
-  $('#cartSum').textContent = money(cartSum(cart));
+  const sub = cartSum(cart), dsc = discount(sub);
+  $('#cartSum').textContent = money(sub - dsc);
+  $('#cartDisc').innerHTML = !cart.length ? '' : dsc ? `<span>Сума ${esc(money(sub))}</span><span class="ok">−10% знижка: −${esc(money(dsc))}</span>` : `<span>Додайте ще на ${esc(money(DISC_FROM - sub))} — і отримаєте знижку 10% 🎁</span>`;
   $('#cartOrder').disabled = !cart.length; $('#cartOrder').style.opacity = cart.length ? '' : '.5';
 };
 $('#cartList').addEventListener('click', e => { const d = e.target.closest('button[data-del]'); if (d) { cart.splice(+d.dataset.del, 1); saveCart(); return; } const b = e.target.closest('button[data-d]'); if (!b) return; const it = cart[+b.dataset.k]; it.q = Math.min(maxQ(byId(it.id)), it.q + +b.dataset.d); if (it.q < 1) cart = cart.filter(x => x !== it); saveCart(); });
@@ -766,10 +774,12 @@ $('#cartX').addEventListener('click', () => sheet('#cart', '#cartBg', false));
 $('#cartBg').addEventListener('click', () => sheet('#cart', '#cartBg', false));
 try { $('#cartNote').value = localStorage.getItem('mfb-note') || ''; } catch (e) {}
 $('#cartNote').addEventListener('input', () => { try { localStorage.setItem('mfb-note', $('#cartNote').value); } catch (e) {} });
+const DISC_FROM = 1000, DISC = .10;
+const discount = s => s >= DISC_FROM ? Math.round(s * DISC) : 0;
 const orderText = (list, note) => {
   const base = location.protocol.startsWith('http') ? location.href.split('#')[0] : 'https://magicfrombritain.netlify.app/';
   const lines = list.map((x,i) => { const p = byId(x.id); return `${i+1}. ${p.title}${x.v?` (${x.v.replace(/^\S+ (?=[A-Z])/,'')})`:''}${x.q>1?` × ${x.q}`:''} — ${money(p.price == null ? null : p.price * x.q)}${p.status==='order'?' (під замовлення)':''}\n   ${base}#${p.id}`; });
-  return `Привіт! Хочу замовити:\n${lines.join('\n')}\n\nРазом: ${money(cartSum(list))}${note ? `\nПобажання: ${note}` : ''}`;
+  return `Привіт! Хочу замовити:\n${lines.join('\n')}${discount(cartSum(list)) ? `\n\nСума: ${money(cartSum(list))}\nЗнижка 10%: −${money(discount(cartSum(list)))}` : ''}\n\nРазом: ${money(cartSum(list) - discount(cartSum(list)))}${note ? `\nПобажання: ${note}` : ''}`;
 };
 let curText = '';
 const copy = async () => { try { await navigator.clipboard.writeText(curText); $('#chMsg').textContent = 'Текст скопійовано ✓ Вставте його в повідомлення.'; return true; } catch (e) { $('#chMsg').textContent = 'Не вдалося скопіювати автоматично — виділіть текст вище й скопіюйте вручну.'; return false; } };
@@ -813,6 +823,18 @@ const rAuto = () => { if (rPause || document.hidden) return; const end = rt.scro
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) rTimer = setInterval(rAuto, 4000);
 ['touchstart','pointerdown','mouseenter'].forEach(ev => rt.addEventListener(ev, () => { rPause = true; clearTimeout(rt._t); }, {passive:true}));
 ['touchend','mouseleave'].forEach(ev => rt.addEventListener(ev, () => { clearTimeout(rt._t); rt._t = setTimeout(() => rPause = false, 6000); }, {passive:true}));
+
+/* відлік до кінця прийому замовлень */
+const DEADLINE = new Date('2026-12-10T23:59:00Z');
+const cd = $('#countdown');
+const tick = () => {
+  const ms = DEADLINE - Date.now();
+  if (ms <= 0) { cd.innerHTML = 'Прийом замовлень до Різдва завершено. Пишіть — додам у наступну посилку ✉️'; cd.hidden = false; return; }
+  const d = Math.floor(ms / 864e5), hh = Math.floor(ms % 864e5 / 36e5), mm = Math.floor(ms % 36e5 / 6e4);
+  const dw = d % 10 === 1 && d % 100 !== 11 ? 'день' : [2,3,4].includes(d % 10) && ![12,13,14].includes(d % 100) ? 'дні' : 'днів';
+  cd.innerHTML = `🎄 До кінця прийому замовлень — <b>${d}&nbsp;${dw} ${hh}&nbsp;год ${mm}&nbsp;хв</b>`; cd.hidden = false;
+};
+tick(); setInterval(tick, 30000);
 
 /* меню */
 const setMenu = open => { document.body.classList.toggle('menu-open', open); $('#menuBtn').setAttribute('aria-expanded', open); };
