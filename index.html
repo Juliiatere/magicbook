@@ -113,11 +113,18 @@ header{position:sticky;top:0;z-index:20;padding:10px 14px}
 .rtrack::-webkit-scrollbar{display:none}
 .rcard{flex:0 0 74%;scroll-snap-align:start;background:#fff;border-radius:24px;padding:6px;box-shadow:0 8px 24px rgba(53,30,40,.08);display:flex;flex-direction:column}
 .rcard img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:19px;cursor:zoom-in;flex:none}
-.rcard.ph img{flex:1;aspect-ratio:auto;min-height:0}
+
 .rcard blockquote{margin:10px 10px 6px;font-size:14.5px;line-height:1.45;color:var(--ink);flex:1}
 .rcard blockquote::before{content:"“";display:block;height:22px;font:700 44px/1 "Cormorant Garamond",Georgia,serif;color:#E9C77A}
 .rcard cite{display:block;margin:0 10px 8px;font-style:normal;font-size:13px;font-weight:600;color:var(--wine)}
 .rcard.ph figcaption{margin:10px 10px 8px;font-size:13.5px;color:var(--mute)}
+.rg{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:19px;flex:none}
+.rg::-webkit-scrollbar{display:none}
+.rg img{flex:0 0 100%;scroll-snap-align:center;border-radius:0}
+.rcard.ph .rg{flex:1;min-height:0}.rcard.ph .rg img{aspect-ratio:auto;height:100%}
+.rdots{display:flex;justify-content:center;gap:4px;margin-top:-16px;position:relative;z-index:1;height:16px;align-items:center}
+.rdots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 3px rgba(0,0,0,.3)}.rdots i.on{background:#fff}
+.rcard.ph figcaption b{display:block;color:var(--plum);font-size:15px}
 .rnav{display:flex;justify-content:flex-end;gap:8px;margin:0 4px}
 .rnav button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(93,30,51,.2);background:rgba(255,255,255,.7);color:var(--wine);font-size:18px}
 .gift{margin-top:30px;border-radius:28px;padding:20px 0 20px;background:var(--wine);color:#F6E9EE}
@@ -757,14 +764,15 @@ document.addEventListener('click', e => { if (e.target.closest('.findbtn')) open
 route();
 
 /* відгуки */
-const REVIEWS = [{"img": "images2/rv-victoria.jpg", "q": "Юліє, ви просто не уявляєте, скільки щастя це принесло Вікторії 🤍🤍🤍 Ми не витримали чекати до серпня) Я дуже-дуже вдячна!", "by": "Мама Вікторії · Instagram"}, {"img": "images2/rv-olena.jpg", "q": "Отримала подарунок 🎁 Дуже вам дякую 🙏 так приємно, таке все гарне! Я в захваті! Дякую, що робите хороше людям, з якими навіть не бачились 🤩", "by": "Олена, Запоріжжя · Instagram"}, {"img": "images/gift.jpg", "q": "Юлечка, получила посылочку и неожиданное дополнение, ты так красиво все оформила, что невероятно приятно) Спасибо огромное тебе! ❤️❤️❤️", "by": "Дар’я · Telegram"}, {"img": "images2/rv-phoenix.jpg", "q": "Коли просто замовила книгу з OLX… 👀 Дякую 🫶", "by": "Покупниця Order of the Phoenix · Instagram"}, {"img": "images2/parcel-3.jpg", "q": "Доброго ранку, Юля. Дякую за книги і смаколики ❤️ і за теплі слова", "by": "Покупниця · Telegram"}];
+const REVIEWS = [{"imgs": ["images2/rv-victoria.jpg", "images2/rv-victoria-bag.jpg"], "q": "Юліє, ви просто не уявляєте, скільки щастя це принесло Вікторії 🤍🤍🤍 Ми не витримали чекати до серпня) Я дуже-дуже вдячна!", "by": "Мама Вікторії · Instagram"}, {"imgs": ["images2/rv-olena.jpg", "images2/rv-olena-2.jpg"], "q": "Отримала подарунок 🎁 Дуже вам дякую 🙏 так приємно, таке все гарне! Я в захваті! Дякую, що робите хороше людям, з якими навіть не бачились 🤩", "by": "Олена, Запоріжжя · Instagram"}, {"imgs": ["images/gift.jpg"], "q": "Юлечка, получила посылочку и неожиданное дополнение, ты так красиво все оформила, что невероятно приятно) Спасибо огромное тебе! ❤️❤️❤️", "by": "Дар’я · Telegram"}, {"imgs": ["images2/rv-phoenix-parcel.jpg", "images2/rv-phoenix.jpg"], "q": "Коли не можна просто так відправити таку книгу, тут необхідно додати трішки магії ⚡ та атмосфери Британії ✨🇬🇧 Дякую!", "by": "Покупниця Order of the Phoenix · Instagram"}, {"imgs": ["images2/parcel-3.jpg"], "q": "Доброго ранку, Юля. Дякую за книги і смаколики ❤️ і за теплі слова", "by": "Покупниця · Telegram"}];
 const PARCELS = ["images2/parcel-1.jpg", "images2/parcel-2.jpg", "images2/parcel-4.jpg"];
 const rt = $('#rtrack');
-const rItems = [];
-REVIEWS.forEach((r,i) => { rItems.push(`<figure class="rcard">${r.img?`<img src="${esc(r.img)}" alt="Посилка від Magic from Britain" loading="lazy" data-ri="${i}">`:''}<blockquote>${esc(r.q)}</blockquote><cite>${esc(r.by)}</cite></figure>`); if (PARCELS[i]) rItems.push(`<figure class="rcard ph"><img src="${esc(PARCELS[i])}" alt="Запакована посилка" loading="lazy" data-pi="${i}"><figcaption>Ще одна посилка готова до дороги 🎁</figcaption></figure>`); });
-rt.innerHTML = rItems.join('');
-const allRImgs = [...rt.querySelectorAll('img')].map(i => i.getAttribute('src'));
-rt.addEventListener('click', e => { const im = e.target.closest('img'); if (im) openLB(allRImgs, allRImgs.indexOf(im.getAttribute('src')), 'Посилки'); });
+const gal = (imgs, k) => `<div class="rg" data-k="${k}">${imgs.map((s,i) => `<img src="${esc(s)}" alt="Посилка від Magic from Britain" loading="lazy" data-i="${i}">`).join('')}</div>${imgs.length>1?`<div class="rdots">${imgs.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}`;
+const RSETS = [...REVIEWS.map(r => r.imgs), PARCELS];
+rt.innerHTML = REVIEWS.map((r,k) => `<figure class="rcard">${gal(r.imgs,k)}<blockquote>${esc(r.q)}</blockquote><cite>${esc(r.by)}</cite></figure>`).join('')
+  + `<figure class="rcard ph">${gal(PARCELS, REVIEWS.length)}<figcaption><b>Посилки, які вже поїхали 🎁</b>Кожну пакую вручну — гортайте фото</figcaption></figure>`;
+rt.querySelectorAll('.rg').forEach(g => g.addEventListener('scroll', () => { const i = Math.round(g.scrollLeft / g.clientWidth); g.nextElementSibling?.classList.contains('rdots') && g.nextElementSibling.querySelectorAll('i').forEach((d,j) => d.classList.toggle('on', j===i)); }, {passive:true}));
+rt.addEventListener('click', e => { const im = e.target.closest('.rg img'); if (im) openLB(RSETS[+im.parentElement.dataset.k], +im.dataset.i, 'Посилки'); });
 const rStep = () => rt.querySelector('.rcard').offsetWidth + 12;
 $('#rprev').addEventListener('click', () => rt.scrollBy({left: -rStep(), behavior:'smooth'}));
 $('#rnext').addEventListener('click', () => rt.scrollBy({left: rStep(), behavior:'smooth'}));
