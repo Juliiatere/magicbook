@@ -251,6 +251,7 @@ body:has(#product:not([hidden])) footer{margin-top:18px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
+<script data-goatcounter="https://yuliiaterekhhh.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -703,7 +704,9 @@ $('#chips').addEventListener('click', e => { const b = e.target.closest('.chip')
 renderGrid();
 
 /* сторінка товару */
+const track = (path, title) => { try { if (window.goatcounter && goatcounter.count) goatcounter.count({path, title}); } catch (e) {} };
 const showProduct = p => {
+  track('/item/' + p.id, p.title);
   $('#home').hidden = true; $('#product').hidden = false; $('#buy').hidden = p.status === 'sold';
   $('#product').innerHTML = `<button class="back glass" id="back">← До каталогу</button>
     <div class="gwrap">
@@ -818,7 +821,7 @@ const orderText = (list, note) => {
 };
 let curText = '';
 const copy = async () => { try { await navigator.clipboard.writeText(curText); $('#chMsg').textContent = 'Текст скопійовано ✓ Вставте його в повідомлення.'; return true; } catch (e) { $('#chMsg').textContent = 'Не вдалося скопіювати автоматично — виділіть текст вище й скопіюйте вручну.'; return false; } };
-const openChoose = text => { curText = text; $('#oText').textContent = text; $('#chTg').href = tgLink(text); $('#chMsg').textContent = ''; sheet('#cart', '#cartBg', false); sheet('#choose', '#chBg', true); };
+const openChoose = text => { track('/order-click', 'Натиснули «Оформити / Замовити»'); curText = text; $('#oText').textContent = text; $('#chTg').href = tgLink(text); $('#chMsg').textContent = ''; sheet('#cart', '#cartBg', false); sheet('#choose', '#chBg', true); };
 $('#cartOrder').addEventListener('click', () => cart.length && openChoose(orderText(cart, $('#cartNote').value.trim())));
 ['#chIg','#chTh'].forEach(s => $(s).addEventListener('click', () => { copy(); }));
 $('#chCopy').addEventListener('click', copy);
