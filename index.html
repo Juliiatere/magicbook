@@ -94,6 +94,7 @@ header{position:sticky;top:0;z-index:20;padding:10px 14px}
 .status{position:absolute;left:7px;top:7px;padding:3px 8px;border-radius:99px;font-size:11.5px;font-weight:700;color:var(--plum);background:rgba(255,255,255,.94);border:0;backdrop-filter:none}
 .status.sold{background:var(--plum);color:#fff}
 .status.order{background:rgba(93,30,51,.78);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.status.new{background:var(--wine);color:#fff;box-shadow:0 2px 8px rgba(93,30,51,.35)}
 .status.last{background:#E9C77A;color:#3A1B0E;box-shadow:0 2px 8px rgba(122,74,18,.35)}
 .card.is-last{box-shadow:0 0 0 2px #E9C77A,0 8px 24px rgba(122,74,18,.18)}
 .price.ask{font-size:12px;padding-top:7px}
@@ -442,11 +443,11 @@ const PRODUCTS = [
    imgs:['images/orn-hagrid.jpg','images/orn-hagrid-tree.jpg','images/orn-hagrid-label.jpg'], cond:'Вживана, хороший стан', band:'Офіційна, Warner Bros.',
    tags:['Ялинкова іграшка','Ліцензійна','Геґрід'], origin:'Англія', year:'2018',
    desc:'Вживана, у хорошому стані, без пошкоджень — знахідка з британського charity shop. Мила фігурка Геґріда в мультяшному стилі — приблизно на долоню. Золота стрічка для підвішування. Офіційний ліцензійний товар: на спинці маркування TM & © WBEI.'},
-  {id:'pc-trio', cat:'Листівки', title:'Листівка «Гаррі, Рон і Герміона»', price:240, status:'last',
+  {id:'pc-trio', cat:'Листівки', title:'Листівка «Гаррі, Рон і Герміона»', price:240, status:'in',
    imgs:['images/pc-trio-tree.jpg','images/pc-trio.jpg','images/pc-trio-back.jpg'], cond:'Нова', band:'Warner Bros. Studio Tour London',
    tags:['Studio Tour','Кадр з фільму','Лондон'], origin:'Warner Bros. Studio Tour, Лондон', year:'2019',
    desc:'Офіційна листівка зі студії Warner Bros. Studio Tour London (The Making of Harry Potter): тріо з мітлою біля вікна Гоґвортсу. Куплена в студії Warner Bros. під Лондоном. Чистий зворот — можна підписати й надіслати.'},
-  {id:'pc-triwizard', cat:'Листівки', title:'Листівка MinaLima «Тричаклунський кубок»', price:240, status:'last',
+  {id:'pc-triwizard', cat:'Листівки', title:'Листівка MinaLima «Тричаклунський кубок»', price:240, status:'in',
    imgs:['images/pc-cup-tree.jpg','images/pc-cup.jpg','images/pc-cup-back.jpg'], cond:'Нова', band:'MinaLima, зі студії Warner Bros.',
    tags:['MinaLima','Концепт-арт','Келих вогню'], origin:'Warner Bros. Studio Tour, Лондон', year:'2022',
    desc:'Листівка від студії MinaLima — графічних дизайнерів фільмів про Гаррі Поттера. Концепт-арт Тричаклунського кубка (Triwizard Cup) з фільму «Гаррі Поттер і Келих вогню». Куплена в студії Warner Bros. Studio Tour під Лондоном.'},
@@ -530,11 +531,11 @@ const PRODUCTS = [
    imgs:['images/keyring.jpg','images/keyring-back.jpg'], cond:'Новий', band:'Офіційний, Warner Bros.',
    tags:['Ґрифіндор','Брелок','Ліцензійний'], origin:'Англія', year:'2023',
    desc:'Мініатюрна копія знаменитого факультетського шарфа Ґрифіндору — бордовий трикотаж із золотими смужками і пухнастими китицями, зовсім як у Гаррі на першому курсі.\n\nБрелок на бронзовому кільці з ланцюжком і металевою підвіскою з написом «GRYFFINDOR» та маленьким червоним камінчиком. На звороті підвіски — маркування TM & © Warner Bros. Ent., тож це офіційний ліцензійний сувенір.\n\nПідійде на ключі, рюкзак чи сумку, а ще це ідеальний маленький подарунок у різдвяну панчоху для будь-якого ґрифіндорця. Новий.'},
-  {id:'frog-moneybox', media:[{after:1, video:'video/weasley.mp4', poster:'images2/weasley-poster.jpg', cap:'Студія Warner Bros., Лондон: магазин жартів Візлів у Косому провулку — справжня декорація з фільмів. Відео з моєї поїздки.'}], top:1, cat:'Сувеніри', title:'Скарбничка «Шоколадні жаби»', price:550, status:'last',
+  {id:'frog-moneybox', top:2, media:[{after:1, video:'video/weasley.mp4', poster:'images2/weasley-poster.jpg', cap:'Студія Warner Bros., Лондон: магазин жартів Візлів у Косому провулку — справжня декорація з фільмів. Відео з моєї поїздки.'}], top:1, cat:'Сувеніри', title:'Скарбничка «Шоколадні жаби»', price:550, status:'in', badge:'✨ Новинка', isnew:1,
    imgs:['images2/frogbank-tree.jpg','images2/frogbank.jpg','images2/frogbank-top.jpg','images2/frogbank-side.jpg','images2/frogbank-bottom.jpg'], cond:'Вживана, добрий', band:'Офіційна, Warner Bros. 2018',
    tags:['Скарбничка','Кераміка','Шоколадні жаби'], origin:'Англія, charity shop', year:'2018',
    desc:'Керамічна скарбничка у вигляді старовинної банки з цукерками в червоно-білу смужку — як із вітрини «Медових герцогів» у Гоґсміді. На етикетці «Sweet Treats 1913–2003, Sugared Frogs» і обіцянка «Free wizards and witches card inside — Collect them all!», зовсім як на коробці шоколадної жаби. Кришку прикрашає об\'ємна шоколадна жабка, а поруч проріз для монет.\n\nСтоїть на маленьких ніжках, близько 15 см заввишки. Виглядає чудово на полиці поруч із книжками, а можна використовувати і як скарбничку, і як прикрасу.\n\nОфіційний ліцензійний товар: на дні маркування © & ™ Warner Bros. Entertainment Inc. (2018). Знахідка з британського charity shop.\n\nСтан: вживана, добрий. Глазур блищить, малюнок яскравий, сколів і тріщин немає. Кераміка, тому пакую особливо ретельно.'},
-  {id:'time-turner', media:[{after:1, video:'video/tt-divination.mp4', poster:'images2/tt-divination-poster.jpg', cap:'Студія Warner Bros., Лондон: клас віщування з «В\'язня Азкабану». Придивіться — на Герміоні той самий Часоворот. Відео з моєї поїздки.'}], cat:'Сувеніри', title:'Часоворот Герміони на ланцюжку', price:350, status:'last',
+  {id:'time-turner', top:2, media:[{after:1, video:'video/tt-divination.mp4', poster:'images2/tt-divination-poster.jpg', cap:'Студія Warner Bros., Лондон: клас віщування з «В\'язня Азкабану». Придивіться — на Герміоні той самий Часоворот. Відео з моєї поїздки.'}], cat:'Сувеніри', title:'Часоворот Герміони на ланцюжку', price:350, status:'in', badge:'✨ Новинка', isnew:1,
    imgs:['images2/tt-palm.jpg','images2/tt-tree.jpg','images2/tt-rings.jpg','images2/tt-spin.jpg','images2/tt-shelf.jpg','images2/tt-newcollege.jpg','images2/tt-me.jpg'], cond:'Вживаний, добрий', band:'Побував у Нью-Коледжі, Оксфорд',
    tags:['Часоворот','Кулон','Пісочний годинник'], origin:'Англія, charity shop', year:'вживаний',
    desc:'Той самий Часоворот (Time-Turner), який Мак-Ґонеґел дала Герміоні на третьому курсі, щоб та встигала на всі уроки, — і з яким Гаррі й Герміона повернулися в минуле, щоб врятувати Бакбіка та Сіріуса.\n\nЗолотистий кулон на довгому ланцюжку: внутрішні кільця обертаються, а всередині справжній маленький пісочний годинник — пісок пересипається. На кільцях вигравіювано рядки «I mark the hours every one, nor have I yet outrun the sun…».\n\n✨ Цікавий факт: цей Часоворот подорожував зі мною до Нью-Коледжу в Оксфорді — у той самий двір із великим старим деревом, де знімали сцени з фільмів про Гаррі Поттера. Фото звідти — в галереї.\n\nЦе сувенірна копія з легкого пластику під золото, не метал. Зовнішні бічні кріплення декоративні й не обертаються, крутяться внутрішні кільця. Знахідка з британського charity shop. Стан: вживаний, добрий.'},
@@ -637,7 +638,7 @@ const card = p => `<a class="card ${p.status==='sold'?'is-sold':p.status==='last
   <div class="media">
     <div class="ph"><img src="${esc(p.imgs[0])}" alt="${esc(p.title)}" loading="lazy"></div>
     <span class="price">${p.price==null?'? ₴':esc(money(p.price))}</span>
-    <span class="status ${p.status}">${p.badge||STATUS[p.status]}</span>
+    <span class="status ${p.isnew?'new':p.status}">${p.badge||STATUS[p.status]}</span>
     <div class="band">${esc(p.band)}</div>
   </div>
   <div class="row"><h3>${esc(p.title)}</h3></div>
@@ -651,7 +652,7 @@ const renderGrid = () => {
     const mixed = [];
     for (let i = 0; groups.some(g => g[i]); i++) groups.forEach(g => g[i] && mixed.push(g[i]));
     list = [...mixed, ...list.filter(p => !mixed.includes(p))];
-    const t = list.filter(p => p.top); list = [...t, ...list.filter(p => !p.top)];
+    const t = list.filter(p => p.top).sort((a,b) => b.top - a.top); list = [...t, ...list.filter(p => !p.top)];
   }
   $('#grid').innerHTML = list.map(card).join('') || '<p class="note">Тут поки порожньо — загляньте пізніше.</p>';
   $('#count').textContent = list.length + ' шт.';
