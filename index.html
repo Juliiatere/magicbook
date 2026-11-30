@@ -221,6 +221,9 @@ footer{margin-top:26px;text-align:center;font-size:13px;color:var(--mute);paddin
 .vpick{margin:4px 0 16px;padding:14px 16px;border-radius:18px;border:2px solid #E9C77A;background:#FFFBF1}
 .vpick b{display:block;margin-bottom:6px;color:var(--plum)}.vpick small{font-weight:500;color:var(--mute)}
 .vrow{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:1px solid #F3E7C9}.vrow:first-of-type{border-top:0}
+.cact{display:flex;align-items:center;gap:4px}
+.del{width:36px;height:36px;border:0;border-radius:10px;background:none;color:var(--wine);display:grid;place-items:center}
+.del:active{background:rgba(93,30,51,.08)}
 .cempty{padding:20px 0;text-align:center;color:var(--mute)}
 .cnote{display:block;margin-top:12px;font-size:13.5px;color:var(--mute)}.cnote textarea{display:block;width:100%;margin-top:6px;padding:10px 12px;border:1px solid #E2D6DB;border-radius:14px;font:16px/1.4 Manrope,sans-serif;color:var(--ink);resize:vertical}
 .ctot{display:flex;justify-content:space-between;align-items:baseline;margin:14px 2px 4px;font-size:16px}.ctot b{font:800 24px/1 Manrope,sans-serif;color:var(--wine)}
@@ -750,12 +753,12 @@ const renderCart = () => {
   const n = cart.reduce((s,x) => s + x.q, 0);
   $('#cartCnt').textContent = n; $('#cartCnt').hidden = !n;
   $('#cartList').innerHTML = cart.length ? cart.map(x => { const p = byId(x.id); return `<div class="ci"><img src="${esc(p.imgs[0])}" alt=""><div><div class="t">${esc(p.title)}${x.v?`<br><span class="vv">${esc(x.v)}</span>`:''}</div><div class="pr">${esc(money(p.price))}${p.status==='order'?' · під замовлення':''}</div></div>
-    <div class="qty"><button data-d="-1" data-k="${cart.indexOf(x)}" aria-label="Менше">−</button><span>${x.q}</span> <button data-d="1" data-k="${cart.indexOf(x)}" aria-label="Більше" ${x.q>=maxQ(p)?'disabled style="opacity:.35"':''}>+</button></div></div>`; }).join('')
+    <div class="cact">${maxQ(p) > 1 ? `<div class="qty"><button data-d="-1" data-k="${cart.indexOf(x)}" aria-label="Менше">−</button><span>${x.q}</span><button data-d="1" data-k="${cart.indexOf(x)}" aria-label="Більше" ${x.q>=maxQ(p)?'disabled style="opacity:.35"':''}>+</button></div>` : ''}<button class="del" data-del="${cart.indexOf(x)}" aria-label="Видалити з кошика"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></div></div>`; }).join('')
     : '<p class="cempty">Кошик порожній — додайте щось чарівне ✨</p>';
   $('#cartSum').textContent = money(cartSum(cart));
   $('#cartOrder').disabled = !cart.length; $('#cartOrder').style.opacity = cart.length ? '' : '.5';
 };
-$('#cartList').addEventListener('click', e => { const b = e.target.closest('button[data-d]'); if (!b) return; const it = cart[+b.dataset.k]; it.q = Math.min(maxQ(byId(it.id)), it.q + +b.dataset.d); if (it.q < 1) cart = cart.filter(x => x !== it); saveCart(); });
+$('#cartList').addEventListener('click', e => { const d = e.target.closest('button[data-del]'); if (d) { cart.splice(+d.dataset.del, 1); saveCart(); return; } const b = e.target.closest('button[data-d]'); if (!b) return; const it = cart[+b.dataset.k]; it.q = Math.min(maxQ(byId(it.id)), it.q + +b.dataset.d); if (it.q < 1) cart = cart.filter(x => x !== it); saveCart(); });
 const sheet = (id, bg, open) => { $(id).hidden = !open; $(bg).hidden = !open; document.body.style.overflow = open ? 'hidden' : ''; };
 const openCart = () => { renderCart(); sheet('#cart', '#cartBg', true); };
 $('#cartBtn').addEventListener('click', openCart);
