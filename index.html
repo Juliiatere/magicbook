@@ -125,6 +125,9 @@ header{position:sticky;top:0;z-index:20;padding:10px 14px}
 .rdots{display:flex;justify-content:center;gap:4px;margin-top:-16px;position:relative;z-index:1;height:16px;align-items:center}
 .rdots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 3px rgba(0,0,0,.3)}.rdots i.on{background:#fff}
 .rcard.ph figcaption b{display:block;color:var(--plum);font-size:15px}
+.vcard video{display:block;width:100%;aspect-ratio:9/14;object-fit:cover;border-radius:19px;background:#2a1a21}
+.vcard b{display:block;margin:10px 10px 2px;font:700 20px/1.1 "Cormorant Garamond",Georgia,serif;color:var(--plum)}
+.vcard span{display:block;margin:0 10px 8px;font-size:13.5px;line-height:1.4;color:var(--mute)}
 .rnav{display:flex;justify-content:flex-end;gap:8px;margin:0 4px}
 .rnav button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(93,30,51,.2);background:rgba(255,255,255,.7);color:var(--wine);font-size:18px}
 .gift{margin-top:30px;border-radius:28px;padding:20px 0 20px;background:var(--wine);color:#F6E9EE}
@@ -266,6 +269,7 @@ footer{margin-top:26px;text-align:center;font-size:13px;color:var(--mute);paddin
   </div>
   <nav>
     <a href="#catalog">Каталог <span>→</span></a>
+    <a href="#behind">Магія за кадром <span>→</span></a>
     <a href="#reviews">Відгуки <span>→</span></a>
     <a href="#gift">Подарунок до замовлення <span>→</span></a>
     <a href="#delivery">Доставка <span>→</span></a>
@@ -292,6 +296,13 @@ footer{margin-top:26px;text-align:center;font-size:13px;color:var(--mute);paddin
     <div class="findbox"><b>Не знайшли, що шукали?</b><p>Можу знайти й замовити для вас у Британії конкретну книгу, видання, сувенір чи мерч Гаррі Поттера. Напишіть, що шукаєте, — пошукаю в charity shops, книгарнях і магазинах і скажу ціну.</p><button class="btn findbtn">Написати, що шукаю</button></div>
     </div>
     
+
+    <section class="reviews" id="behind">
+      <h2>Магія за кадром</h2>
+      <p>Мої відео зі студії Warner Bros. у Лондоні та з Шотландії — справжні декорації й місця з фільмів.</p>
+      <div class="rtrack" id="btrack"></div>
+      <div class="rnav"><button id="bprev" aria-label="Попереднє відео">‹</button><button id="bnext" aria-label="Наступне відео">›</button></div>
+    </section>
 
     <section class="reviews" id="reviews">
       <h2>Посилки, які вже поїхали</h2>
@@ -419,11 +430,11 @@ const ORDER_BY = '10 грудня';   // дедлайн передзамовле
 
 /* status: 'in' — в наявності, 'last' — остання, 'sold' — продано */
 const PRODUCTS = [
-  {id:'ornament-erised', cat:'Ялинкові іграшки', title:'Ялинкова куля «Дзеркало Еїналеж»', price:490, status:'in',
+  {id:'ornament-erised', media:[{after:1, video:'video/erised.mp4', poster:'images2/erised-poster.jpg', cap:'Студія Warner Bros.: те саме Дзеркало Еїналеж, у якому Гаррі вперше побачив своїх батьків. Відео з моєї поїздки.'}], cat:'Ялинкові іграшки', title:'Ялинкова куля «Дзеркало Еїналеж»', price:490, status:'in',
    imgs:['images/ornament.jpg','images/ornament-side.jpg','images/ornament-label.jpg'], cond:'Вживана, хороший стан', band:'Офіційна, Wizarding World',
    tags:['Ялинкова іграшка','Ліцензійна','Гаррі та Дамблдор'], origin:'Англія', year:'2020',
    desc:'Вживана, у хорошому стані, без пошкоджень — знахідка з британського charity shop. Прозора куля з відкритою стороною, всередині — мініатюрні Гаррі й Дамблдор біля Дзеркала Еїналеж з цитатою «It does not do to dwell on dreams and forget to live». Золота стрічка для підвішування. Офіційний ліцензійний товар: на дні наклейка Wizarding World / Warner Bros.'},
-  {id:'ornament-express', cat:'Ялинкові іграшки', title:'Ялинкова іграшка «Гоґвортс-експрес»', price:380, status:'in',
+  {id:'ornament-express', media:[{after:1, video:'video/glenfinnan-train.mp4', poster:'images2/glenfinnan-train-poster.jpg', cap:'Віадук Гленфіннан, Шотландія: паровоз проїжджає тим самим мостом, що й Гоґвортс-експрес у фільмах. Знімала сама.'}], cat:'Ялинкові іграшки', title:'Ялинкова іграшка «Гоґвортс-експрес»', price:380, status:'in',
    imgs:['images/orn-train.jpg','images/orn-train-side.jpg','images/orn-train-label.jpg'], cond:'Вживана, хороший стан', band:'Офіційна, Warner Bros.',
    tags:['Ялинкова іграшка','Ліцензійна','Паровоз 5972'], origin:'Англія', year:'2018',
    desc:'Вживана, у хорошому стані, без пошкоджень — знахідка з британського charity shop. Мініатюрний паровоз Hogwarts Express 5972 у бордовому кольорі з золотими деталями та легкими блискітками. Золота стрічка для підвішування. Офіційний ліцензійний товар: на дні маркування TM & © WBEI.'},
@@ -459,11 +470,11 @@ const PRODUCTS = [
    imgs:['images/pc-map.jpg','images/pc-map-back.jpg'], cond:'Нова', band:'MinaLima, Prisoner of Azkaban',
    tags:['MinaLima','Мапа Мародерів','Studio Tour'], origin:'Warner Bros. Studio Tour, Лондон', year:'2022',
    desc:'«Messrs Moony, Wormtail, Padfoot & Prongs are proud to present…» — обкладинка легендарної Мапи Мародерів з фільму «Гаррі Поттер і в\'язень Азкабану» від студії MinaLima, яка створювала всю графіку для фільмів. Пергаментний відтінок, Гоґвортс, Войовнича верба і сліди ніг, що розбігаються по краях.\n\nНа звороті — латинські написи по рамці і штамп «Mischief Managed» з відбитками ніг. Можна підписати й надіслати.'},
-  {id:'pc-glenfinnan', cat:'Листівки', title:'Листівка «Віадук Гленфіннан»', price:240, status:'in',
+  {id:'pc-glenfinnan', media:[{after:1, video:'video/glenfinnan-train.mp4', poster:'images2/glenfinnan-train-poster.jpg', cap:'Той самий віадук наживо: паровоз у хмарах пари, Шотландія. Знімала сама, коли купувала цю листівку.'}], cat:'Листівки', title:'Листівка «Віадук Гленфіннан»', price:240, status:'in',
    imgs:['images/pc-glenfinnan-tree.jpg','images2/postcard-scotland.jpg','images/pc-baxter-back.jpg'], cond:'Нова', band:'Куплена в Гленфіннані',
    tags:['Шотландія','Colin Baxter','Віадук'], origin:'Гленфіннан, Шотландія', year:'2026',
    desc:'Фотолистівка Colin Baxter: віадук Гленфіннан на лінії West Highland — той самий, яким у фільмах їде Гоґвортс-експрес. Я була там сама і купила цю листівку в Гленфіннані, біля віадука.'},
-  {id:'pc-steam', cat:'Листівки', title:'Листівка «Паровоз на віадуку»', price:240, status:'in',
+  {id:'pc-steam', media:[{after:1, video:'video/glenfinnan-train.mp4', poster:'images2/glenfinnan-train-poster.jpg', cap:'Той самий віадук наживо: паровоз у хмарах пари, Шотландія. Знімала сама, коли купувала цю листівку.'}], cat:'Листівки', title:'Листівка «Паровоз на віадуку»', price:240, status:'in',
    imgs:['images/pc-steam-tree.jpg','images/pc-steam.jpg'], cond:'Нова', band:'Куплена в Гленфіннані',
    tags:['Шотландія','Паровоз','Гори'], origin:'Гленфіннан, Шотландія', year:'2026',
    desc:'Атмосферна листівка: паровоз у хмарах пари на віадуку Гленфіннан серед шотландських пагорбів — саме тут у фільмах проїжджає Гоґвортс-експрес. Купила її в Гленфіннані, біля того самого мосту.'},
@@ -471,7 +482,7 @@ const PRODUCTS = [
    imgs:['images/hbp-tree.jpg','images/hbp.jpg','images/hbp-back.jpg','images/hbp-copyright.jpg','images/hbp-edge.jpg'], cond:'Вживана, добрий', band:'First Edition, Bloomsbury 2005',
    tags:['Перше видання','Тверда обкладинка','Bloomsbury'], origin:'Англія', year:'2005',
    desc:'Harry Potter and the Half-Blood Prince — шоста книга серії, справжнє перше британське видання Bloomsbury 2005 року: на сторінці з вихідними даними надруковано «First Edition».\n\nТверда обкладинка в оригінальній суперобкладинці з ілюстрацією Джейсона Кокрофта — Гаррі й Дамблдор серед вогню, а на звороті — таємнича кам\'яна чаша, що світиться зеленим. Ця книга вийшла опівночі 16 липня 2005 року, і по всій Британії люди стояли в чергах біля книгарень, щоб отримати її першими.\n\nСтан: добрий. Блок рівний, сторінки чисті й світлі. Суперобкладинка ціла, з невеликими слідами часу на внутрішньому клапані. Додаткові фото — на запит.\n\nЦікавий факт для колекціонерів: тираж першого видання був величезним, тож це не рідкісний антикваріат, а доступна можливість мати саме перший британський друк на полиці.'},
-  {id:'poa-hb', cat:'Книги', title:'Prisoner of Azkaban, тверда обкладинка, Bloomsbury 1999', price:500, status:'in',
+  {id:'poa-hb', media:[{after:1, video:'video/buckbeak.mp4', poster:'images2/buckbeak-poster.jpg', cap:'Студія Warner Bros.: гіпогриф Бакбік з «В\'язня Азкабану». Відео з моєї поїздки.'}], cat:'Книги', title:'Prisoner of Azkaban, тверда обкладинка, Bloomsbury 1999', price:500, status:'in',
    imgs:['images2/poa.jpg','images2/poa-back.jpg','images2/poa-spine.jpg','images2/poa-copyright.jpg','images2/poa-pages.jpg'], cond:'Вживана, задовільний', band:'Bloomsbury, ранній тираж',
    tags:['Тверда обкладинка','1999','Bloomsbury'], origin:'Англія', year:'1999 (ранній передрук)',
    desc:'Harry Potter and the Prisoner of Azkaban — третя книга серії, улюблена у багатьох фанатів: Сіріус Блек, гіпогриф Бакбік, Часоворот і перша поява Мародерів.\n\nБританське видання Bloomsbury у твердій ламінованій обкладинці (без суперобкладинки) з класичною ілюстрацією Кліффа Райта: Гаррі й Герміона летять на Бакбіку на тлі повного місяця. На звороті — вовкулака, а внизу обкладинки напис «Winner of the 1999 Whitbread Children\'s Book of the Year».\n\nЦе один із ранніх тиражів: книга вперше вийшла 1999 року, а в нашому примірнику на сторінці з вихідними даними рядок друку «30 29 28 27 26» — тобто 26-й наклад, найімовірніше 1999–2000 років.\n\nСтан: задовільний, книгу читали й любили. Сторінки пожовкли від часу, верх корінця потертий, на кутах і обкладинці є сліди використання. Блок цілий, усі сторінки на місці. Чудовий примірник, щоб читати в оригіналі або поставити на полицю поруч з іншими британськими виданнями.'},
@@ -479,7 +490,7 @@ const PRODUCTS = [
    imgs:['images/cos.jpg','images/cos-back.jpg','images/cos-title.jpg','images/cos-copyright.jpg','images/cos-pages.jpg'], cond:'Вживана, добрий', band:'Bloomsbury, класична обкладинка',
    tags:['М\'яка обкладинка','Bloomsbury','Англійською'], origin:'Англія', year:'кінець 1990-х – 2000-ні',
    desc:'Harry Potter and the Chamber of Secrets — друга книга серії: летючий «Форд Англія», Добі, Ґілдерой Локарт, Таємна кімната і щоденник Тома Реддла.\n\nБританське видання Bloomsbury у м\'якій обкладинці з тією самою класичною ілюстрацією Кліффа Райта, з якою книгу читали перші фанати: Рон і Гаррі летять у блакитному авто, а на звороті — Гоґвортс серед хмар. На звороті оригінальна ціна £5.99. Усередині — титульна сторінка з гербом Гоґвортсу і девізом «Draco dormiens nunquam titillandus».\n\nЦе передрук першого видання 1998 року (рядок друку «40 39 38 37» — 37-й наклад).\n\nСтан: добрий. Обкладинка яскрава, корінець цілий, блок міцний, сторінки чисті, лише трохи пожовкли від часу. На звороті кілька дрібних цяток. Чудово підходить, щоб читати в оригіналі англійською або зібрати колекцію британських видань.'},
-  {id:'ps-pb', cat:'Книги', title:'Philosopher\'s Stone, м\'яка обкладинка, Bloomsbury', price:600, status:'in',
+  {id:'ps-pb', media:[{after:1, video:'video/dursley-letters.mp4', poster:'images2/dursley-letters-poster.jpg', cap:'Студія Warner Bros.: вітальня Дурслів, у яку крізь камін летять сотні листів із Гоґвортсу. Відео з моєї поїздки.'}], cat:'Книги', title:'Philosopher\'s Stone, м\'яка обкладинка, Bloomsbury', price:600, status:'in',
    imgs:['images2/ps-pb.jpg','images2/ps-pb-back.jpg','images2/ps-pb-copyright.jpg','images2/ps-pb-pages.jpg','images2/ps-pb-edge.jpg'], cond:'Вживана, задовільний', band:'Обкладинка Томаса Тейлора',
    tags:['Перша книга','М\'яка обкладинка','Bloomsbury'], origin:'Англія', year:'близько 2000',
    desc:'Harry Potter and the Philosopher\'s Stone — книга, з якої все почалося: лист із Гоґвортсу, Геґрід на летючому мотоциклі, платформа 9¾ і перша поїздка Гоґвортс-експресом.\n\nБританське видання Bloomsbury з легендарною першою обкладинкою Томаса Тейлора — Гаррі біля червоного паровоза на платформі 9¾. Саме ця ілюстрація прикрашала найперше видання 1997 року. На звороті — Дамблдор у фіолетовій мантії серед зірок і оригінальна ціна £5.99, а внизу обкладинки — напис «Triple Smarties Gold Award Winner».\n\nЦе передрук близько 2000 року (рядок друку «64»), не перше видання.\n\nСтан: задовільний, книгу читали. Сторінки помітно пожовкли від часу, на кутах обкладинки і корінці є потертості. Блок цілий, усі сторінки на місці, текст чистий. Атмосферний вінтажний примірник для читання в оригіналі або для полиці.'},
@@ -487,7 +498,7 @@ const PRODUCTS = [
    imgs:['images/dh.jpg','images/dh-back.jpg','images/dh-copyright.jpg','images/dh-edge.jpg','images/dh-pages.jpg'], cond:'Вживана, дуже добрий', band:'First Edition, Bloomsbury 2007',
    tags:['Перше видання','Тверда обкладинка','Bloomsbury'], origin:'Англія', year:'2007',
    desc:'Harry Potter and the Deathly Hallows — сьома, фінальна книга серії: пошуки горокраксів, Дари Смерті, пограбування Ґрінґотсу і битва за Гоґвортс.\n\nСправжнє перше британське видання Bloomsbury 2007 року — на сторінці з вихідними даними надруковано «First Edition». Тверда обкладинка в оригінальній суперобкладинці з ілюстрацією Джейсона Кокрофта: Гаррі, Рон і Герміона серед скарбів у сейфі Ґрінґотсу, а на звороті — срібний патронус-олень на фіолетовому тлі. Оригінальна ціна £17.99.\n\nКнига вийшла опівночі 21 липня 2007 року — того дня у Британії продали понад 2,6 мільйона примірників, це був найшвидший продаж книги в історії.\n\nСтан: дуже добрий. Суперобкладинка яскрава й ціла, блок рівний, сторінки чисті, лише трохи пожовкли по краях. Ідеальний подарунок для фаната, щоб мати фінал історії саме в першому британському друку.'},
-  {id:'poa-pb', cat:'Книги', title:'Prisoner of Azkaban, м\'яка обкладинка, Bloomsbury', price:200, status:'in',
+  {id:'poa-pb', media:[{after:1, video:'video/knight-bus.mp4', poster:'images2/knight-bus-poster.jpg', cap:'Студія Warner Bros.: фіолетовий триповерховий Лицарський автобус з «В\'язня Азкабану». Відео з моєї поїздки.'}], cat:'Книги', title:'Prisoner of Azkaban, м\'яка обкладинка, Bloomsbury', price:200, status:'in',
    imgs:['images2/poa-pb.jpg','images2/poa-pb-back.jpg','images2/poa-pb-drawing.jpg','images2/poa-pb-copyright.jpg','images2/poa-pb-pages.jpg','images2/poa-pb-edge.jpg'], cond:'Вживана, з малюнком', band:'Вигідна ціна — є дефект',
    tags:['М\'яка обкладинка','Bloomsbury','Вигідно'], origin:'Англія', year:'близько 2000',
    desc:'Harry Potter and the Prisoner of Azkaban — третя книга серії: Сіріус Блек, гіпогриф Бакбік, Мапа Мародерів і Часоворот.\n\nБританське видання Bloomsbury у м\'якій обкладинці з класичною ілюстрацією Кліффа Райта: Гаррі й Герміона на Бакбіку на тлі повного місяця, на звороті — вовкулака. Оригінальна ціна £5.99, напис «Winner of the 1999 Whitbread Children\'s Book of the Year». Передрук (рядок друку «10»).\n\n✏️ Чесно про дефект: на першому форзаці дитячий малюнок фломастерами і підпис, а на титульній сторінці розфарбована літера «H» на гербі. Решта книги чиста — текст без позначок, усі сторінки на місці. Сторінки пожовкли від часу, обкладинка яскрава.\n\nСаме тому така ціна — ідеально, щоб читати в оригіналі англійською, і з маленькою історією попереднього юного власника.'},
@@ -507,11 +518,11 @@ const PRODUCTS = [
    imgs:['images/boxset.jpg','images/books.jpg'], cond:'Ідеальний', band:'Рідкісна колекція в коробці',
    tags:['Тверда обкладинка','Рідкісна','Ted Smart'], origin:'Англія', year:'кінець 1990-х – 2000',
    desc:'Справжня знахідка для колекціонера: The Harry Potter Collection — перші чотири книги в твердих обкладинках із суперобкладинками, зібрані в оригінальну фірмову коробку. Philosopher\'s Stone, Chamber of Secrets, Prisoner of Azkaban і Goblet of Fire — з класичними ілюстраціями, з якими історія вперше підкорила світ.\n\nТакі комплекти в коробці, та ще й у твердих обкладинках і в ідеальному стані, сьогодні знайти дуже важко — більшість із них давно розійшлися по колекціях або зачитані до дірок. Книги рівні, чисті, без записів, суперобкладинки цілі.\n\nЦей набір уже знайшов свого власника. Шукаєте щось подібне? Напишіть — пошукаю для вас.'},
-  {id:'stone-25', top:1, cat:'Книги', title:'Philosopher\'s Stone, ювілейне видання до 25-річчя', price:1200, status:'last',
+  {id:'stone-25', media:[{after:1, video:'video/dursley-letters.mp4', poster:'images2/dursley-letters-poster.jpg', cap:'Студія Warner Bros.: вітальня Дурслів, у яку крізь камін летять сотні листів із Гоґвортсу — сцена з першої книги. Відео з моєї поїздки.'}], top:1, cat:'Книги', title:'Philosopher\'s Stone, ювілейне видання до 25-річчя', price:1200, status:'last',
    imgs:['images2/ps25.jpg','images2/ps25-open.jpg','images2/ps25-back.jpg','images2/ps25-copyright.jpg'], cond:'Хороший, без дефектів', band:'Колекційне, Bloomsbury 2022',
    tags:['25th Anniversary','Bloomsbury','Тверда обкладинка'], origin:'Англія', year:'2022',
    desc:'Колекційне ювілейне видання до 25-річчя першої книги: Bloomsbury, 2022, тверда обкладинка із суперобкладинкою. Обкладинка відтворює оригінальну ілюстрацію Томаса Тейлора 1997 року, а всередині — ексклюзивні бонусні матеріали, зокрема розповідь Тейлора про створення цієї обкладинки. Стан хороший, дефектів немає. Залишився останній примірник.'},
-  {id:'ticket-934', badge:'Залишилось 2', max:2, cat:'Квитки', title:'Квиток Hogwarts Express, Platform 9¾', price:490, status:'last',
+  {id:'ticket-934', media:[{after:1, video:'video/platform.mp4', poster:'images2/platform-poster.jpg', cap:'Студія Warner Bros.: платформа 9¾ і справжній паровоз Гоґвортс-експреса, що знімався у фільмах. Відео з моєї поїздки.'}], badge:'Залишилось 2', max:2, cat:'Квитки', title:'Квиток Hogwarts Express, Platform 9¾', price:490, status:'last',
    imgs:['images2/ticket-shop.jpg','images2/ticket-kx2.jpg','images2/ticket-kx1.jpg','images2/ticket.jpg'], cond:'Новий', band:'Куплено на King\'s Cross',
    tags:['Конверт','Лондон','Золоте тиснення'], origin:'вокзал King\'s Cross, Лондон', year:'2026',
    desc:'Сувенірний квиток London to Hogwarts у бордовому конверті із золотим тисненням. Ідеальний як вкладка в подарунок. Залишилось 2 штуки.'},
@@ -519,7 +530,7 @@ const PRODUCTS = [
    imgs:['images/keyring.jpg','images/keyring-back.jpg'], cond:'Новий', band:'Офіційний, Warner Bros.',
    tags:['Ґрифіндор','Брелок','Ліцензійний'], origin:'Англія', year:'2023',
    desc:'Мініатюрна копія знаменитого факультетського шарфа Ґрифіндору — бордовий трикотаж із золотими смужками і пухнастими китицями, зовсім як у Гаррі на першому курсі.\n\nБрелок на бронзовому кільці з ланцюжком і металевою підвіскою з написом «GRYFFINDOR» та маленьким червоним камінчиком. На звороті підвіски — маркування TM & © Warner Bros. Ent., тож це офіційний ліцензійний сувенір.\n\nПідійде на ключі, рюкзак чи сумку, а ще це ідеальний маленький подарунок у різдвяну панчоху для будь-якого ґрифіндорця. Новий.'},
-  {id:'frog-moneybox', top:1, cat:'Сувеніри', title:'Скарбничка «Шоколадні жаби»', price:550, status:'last',
+  {id:'frog-moneybox', media:[{after:1, video:'video/weasley.mp4', poster:'images2/weasley-poster.jpg', cap:'Студія Warner Bros., Лондон: магазин жартів Візлів у Косому провулку — справжня декорація з фільмів. Відео з моєї поїздки.'}], top:1, cat:'Сувеніри', title:'Скарбничка «Шоколадні жаби»', price:550, status:'last',
    imgs:['images2/frogbank-tree.jpg','images2/frogbank.jpg','images2/frogbank-top.jpg','images2/frogbank-side.jpg','images2/frogbank-bottom.jpg'], cond:'Вживана, добрий', band:'Офіційна, Warner Bros. 2018',
    tags:['Скарбничка','Кераміка','Шоколадні жаби'], origin:'Англія, charity shop', year:'2018',
    desc:'Керамічна скарбничка у вигляді старовинної банки з цукерками в червоно-білу смужку — як із вітрини «Медових герцогів» у Гоґсміді. На етикетці «Sweet Treats 1913–2003, Sugared Frogs» і обіцянка «Free wizards and witches card inside — Collect them all!», зовсім як на коробці шоколадної жаби. Кришку прикрашає об\'ємна шоколадна жабка, а поруч проріз для монет.\n\nСтоїть на маленьких ніжках, близько 15 см заввишки. Виглядає чудово на полиці поруч із книжками, а можна використовувати і як скарбничку, і як прикрасу.\n\nОфіційний ліцензійний товар: на дні маркування © & ™ Warner Bros. Entertainment Inc. (2018). Знахідка з британського charity shop.\n\nСтан: вживана, добрий. Глазур блищить, малюнок яскравий, сколів і тріщин немає. Кераміка, тому пакую особливо ретельно.'},
@@ -665,7 +676,7 @@ const showProduct = p => {
       <div class="big">${esc(money(p.price))}</div>
       <dl><dt>Стан</dt><dd>${esc(p.cond)}</dd><dt>Звідки</dt><dd>${esc(p.origin)}</dd><dt>Рік / термін</dt><dd>${esc(p.year)}</dd><dt>Категорія</dt><dd>${esc(p.cat)}</dd></dl>
       ${p.variants && p.status!=='sold' ? `<div class="vpick"><b>${esc(p.vlabel||'Оберіть смак')} <small>(можна кілька)</small></b>${p.variants.map((v,i)=>`<div class="vrow"><span>${esc(v)}</span><div class="qty"><button data-vd="-1" data-vi="${i}" aria-label="Менше">−</button><span id="vq${i}">0</span><button data-vd="1" data-vi="${i}" aria-label="Більше">+</button></div></div>`).join('')}</div>` : ''}
-      ${p.desc.split('\n\n').map((t,i) => `<p style="white-space:pre-line">${esc(t)}</p>` + (p.media||[]).filter(m => m.after === i+1).map(m => `<figure class="story">${m.video ? `<video src="${esc(m.video)}" poster="${esc(m.poster||'')}" autoplay muted loop playsinline preload="none"></video>` : `<img src="${esc(m.img)}" alt="" loading="lazy">`}<figcaption>${esc(m.cap)}</figcaption></figure>`).join('')).join('')}
+      ${p.desc.split('\n\n').map((t,i) => `<p style="white-space:pre-line">${esc(t)}</p>` + (p.media||[]).filter(m => m.after === i+1).map(m => `<figure class="story">${m.video ? `<video data-src="${esc(m.video)}" poster="${esc(m.poster||'')}" muted loop playsinline preload="none"></video>` : `<img src="${esc(m.img)}" alt="" loading="lazy">`}<figcaption>${esc(m.cap)}</figcaption></figure>`).join('')).join('')}
       ${p.status==='order'?`<p class="note" style="margin:0 0 10px;padding:12px 14px;border-radius:16px;background:#F6E9EE;color:var(--wine)"><b>Під замовлення до ${ORDER_BY}.</b> Куплю спеціально для вас після 100% передоплати, тому скасувати замовлення після оплати не вийде. Напишіть розмір або колір, якщо є вибір.</p>`:''}
       <div class="gbox"><b>🎁 До кожного замовлення в подарунок</b><ul><li>британська різдвяна листівка — на ваш вибір або сюрпризом</li><li>лист у конверті з гербом Гоґвортсу — підписаний від руки або порожній, щоб ви написали самі</li><li>святкове пакування</li></ul><small>Пакування, листівки й конверти можуть відрізнятися залежно від того, що є в наявності.</small></div>
       <p class="note" style="margin:10px 0 0">Відправка однією посилкою з Британії приблизно в середині грудня. Більше фото — на запит у Telegram.</p>
@@ -685,6 +696,7 @@ const showProduct = p => {
   const g = $('#pgal'), n = p.imgs.length;
   const sync = () => { const i = Math.round(g.scrollLeft / (g.clientWidth + 10)); document.querySelectorAll('.gwrap .bars i').forEach((b,k)=>b.classList.toggle('on',k<=i)); const c=document.querySelector('.gcount'); if(c) c.textContent=(i+1)+' / '+n; };
   g.addEventListener('scroll', sync, {passive:true});
+  document.querySelectorAll('.story video').forEach(v => vObs.observe(v));
   g.addEventListener('click', e => { const im = e.target.closest('img'); if (im) openLB(p.imgs, +im.dataset.i, p.title); });
   document.title = p.title + ' — Magic from Britain';
   scrollTo(0, 0);
@@ -768,6 +780,16 @@ renderCart();
 document.addEventListener('click', e => { if (e.target.closest('.findbtn')) openChoose('Привіт! Шукаю в Британії: …\n(назва книги, видання чи річ — і бюджет, якщо є)'); });
 
 route();
+
+/* магія за кадром */
+const CLIPS = [{"v": "hogwarts-snow", "t": "Засніжений Гоґвортс", "f": "Цей величезний макет замку знімали для зовнішніх кадрів Гоґвортсу у фільмах. Взимку його вкривають «снігом»."}, {"v": "greathall-xmas", "t": "Велика зала на Різдво", "f": "Справжня декорація Великої зали — з ялинками й вінками, як на різдвяному бенкеті."}, {"v": "weasley", "t": "Магазин жартів Візлів", "f": "Фасад крамниці близнюків у Косому провулку з «Напівкровного принца»."}, {"v": "buckbeak", "t": "Бакбік", "f": "Гіпогриф із «В'язня Азкабану» — уклоніться, перш ніж підходити 😉"}, {"v": "erised", "t": "Дзеркало Еїналеж", "f": "Дзеркало, яке показує найпотаємніше бажання серця. Гаррі побачив у ньому батьків."}, {"v": "knight-bus", "t": "Лицарський автобус", "f": "Фіолетовий триповерховий автобус для чарівників, що заблукали."}, {"v": "dursley-letters", "t": "Листи з Гоґвортсу", "f": "Вітальня Дурслів, куди крізь камін летять сотні запрошень до школи."}, {"v": "glenfinnan-train", "t": "Віадук Гленфіннан", "f": "Справжній міст у Шотландії, яким у фільмах їде Гоґвортс-експрес. Знімала сама."}];
+const bt = $('#btrack');
+bt.innerHTML = CLIPS.map(c => `<figure class="rcard vcard"><video data-src="video/${esc(c.v)}.mp4" poster="images2/${esc(c.v)}-poster.jpg" muted loop playsinline preload="none"></video><b>${esc(c.t)}</b><span>${esc(c.f)}</span></figure>`).join('');
+const vObs = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().catch(()=>{}); } else v.pause(); }), {threshold:.5});
+bt.querySelectorAll('video').forEach(v => vObs.observe(v));
+const bStep = () => bt.querySelector('.rcard').offsetWidth + 10;
+$('#bprev').addEventListener('click', () => bt.scrollBy({left:-bStep(), behavior:'smooth'}));
+$('#bnext').addEventListener('click', () => bt.scrollBy({left:bStep(), behavior:'smooth'}));
 
 /* відгуки */
 const REVIEWS = [{"imgs": ["images2/rv-victoria.jpg", "images2/rv-victoria-bag.jpg"], "q": "Юліє, ви просто не уявляєте, скільки щастя це принесло Вікторії 🤍🤍🤍 Ми не витримали чекати до серпня) Я дуже-дуже вдячна!", "by": "Мама Вікторії · Instagram"}, {"imgs": ["images2/rv-olena.jpg", "images2/rv-olena-2.jpg"], "q": "Отримала подарунок 🎁 Дуже вам дякую 🙏 так приємно, таке все гарне! Я в захваті! Дякую, що робите хороше людям, з якими навіть не бачились 🤩", "by": "Олена, Запоріжжя · Instagram"}, {"imgs": ["images/gift.jpg"], "q": "Юлечка, получила посылочку и неожиданное дополнение, ты так красиво все оформила, что невероятно приятно) Спасибо огромное тебе! ❤️❤️❤️", "by": "Дар’я · Telegram"}, {"imgs": ["images2/rv-phoenix-parcel.jpg", "images2/rv-phoenix.jpg"], "q": "Коли не можна просто так відправити таку книгу, тут необхідно додати трішки магії ⚡ та атмосфери Британії ✨🇬🇧 Дякую!", "by": "Покупниця Order of the Phoenix · Instagram"}, {"imgs": ["images2/parcel-3.jpg"], "q": "Доброго ранку, Юля. Дякую за книги і смаколики ❤️ і за теплі слова", "by": "Покупниця · Telegram"}];
