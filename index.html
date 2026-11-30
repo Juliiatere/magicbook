@@ -156,11 +156,11 @@ header{position:sticky;top:0;z-index:20;padding:10px 14px}
 footer{margin-top:26px;text-align:center;font-size:13px;color:var(--mute);padding:0 10px}
 /* меню */
 .scrim{position:fixed;inset:0;z-index:40;background:rgba(53,30,40,.35);opacity:0;pointer-events:none;transition:opacity .25s}
-.drawer{position:fixed;top:10px;right:10px;bottom:10px;z-index:41;width:min(320px,86vw);border-radius:28px;padding:18px;transform:translateX(110%);transition:transform .3s ease;display:flex;flex-direction:column;background:rgba(255,255,255,.8)}
+.drawer{position:fixed;top:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));max-height:calc(100dvh - 20px);overflow-y:auto;overscroll-behavior:contain;z-index:41;width:min(320px,86vw);border-radius:28px;padding:18px;transform:translateX(110%);transition:transform .3s ease;display:flex;flex-direction:column;background:rgba(255,255,255,.94)}
 .menu-open .scrim{opacity:1;pointer-events:auto}
 .menu-open .drawer{transform:none}
-.drawer nav{display:grid;gap:4px;margin:18px 0}
-.drawer nav a{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:0 14px;border-radius:16px;text-decoration:none;font-weight:600;color:var(--plum)}
+.drawer nav{display:grid;gap:0;margin:10px 0 14px}
+.drawer nav a{display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:0 14px;border-radius:14px;text-decoration:none;font-weight:600;color:var(--plum)}
 .drawer nav a:active,.drawer nav a:hover{background:rgba(183,209,234,.45)}
 
 /* сторінка товару */
@@ -782,7 +782,7 @@ document.addEventListener('click', e => { if (e.target.closest('.findbtn')) open
 route();
 
 /* магія за кадром */
-const CLIPS = [{"v": "hogwarts-snow", "t": "Засніжений Гоґвортс", "f": "Цей величезний макет замку знімали для зовнішніх кадрів Гоґвортсу у фільмах. Взимку його вкривають «снігом»."}, {"v": "greathall-xmas", "t": "Велика зала на Різдво", "f": "Справжня декорація Великої зали — з ялинками й вінками, як на різдвяному бенкеті."}, {"v": "weasley", "t": "Магазин жартів Візлів", "f": "Фасад крамниці близнюків у Косому провулку з «Напівкровного принца»."}, {"v": "buckbeak", "t": "Бакбік", "f": "Гіпогриф із «В'язня Азкабану» — уклоніться, перш ніж підходити 😉"}, {"v": "erised", "t": "Дзеркало Еїналеж", "f": "Дзеркало, яке показує найпотаємніше бажання серця. Гаррі побачив у ньому батьків."}, {"v": "knight-bus", "t": "Лицарський автобус", "f": "Фіолетовий триповерховий автобус для чарівників, що заблукали."}, {"v": "dursley-letters", "t": "Листи з Гоґвортсу", "f": "Вітальня Дурслів, куди крізь камін летять сотні запрошень до школи."}, {"v": "glenfinnan-train", "t": "Віадук Гленфіннан", "f": "Справжній міст у Шотландії, яким у фільмах їде Гоґвортс-експрес. Знімала сама."}];
+const CLIPS = [{"v": "hogwarts-snow", "t": "Засніжений Гоґвортс", "f": "Цей величезний макет замку знімали для зовнішніх кадрів Гоґвортсу у фільмах. Взимку його вкривають «снігом»."}, {"v": "greathall-xmas", "t": "Велика зала на Різдво", "f": "Справжня декорація Великої зали — з ялинками й вінками, як на різдвяному бенкеті."}, {"v": "weasley", "t": "Магазин жартів Візлів", "f": "Фасад крамниці близнюків у Косому провулку з «Напівкровного принца»."}, {"v": "buckbeak", "t": "Бакбік", "f": "Гіпогриф із «В'язня Азкабану» — уклоніться, перш ніж підходити 😉"}, {"v": "erised", "t": "Дзеркало Еїналеж", "f": "Дзеркало, яке показує найпотаємніше бажання серця. Гаррі побачив у ньому батьків."}, {"v": "burrow", "t": "Кухня в «Норі»", "f": "Затишна кухня родини Візлі, де місис Візлі готує для всієї родини, а посуд миється сам."}, {"v": "knight-bus", "t": "Лицарський автобус", "f": "Фіолетовий триповерховий автобус для чарівників, що заблукали."}, {"v": "dursley-letters", "t": "Листи з Гоґвортсу", "f": "Вітальня Дурслів, куди крізь камін летять сотні запрошень до школи."}, {"v": "glenfinnan-train", "t": "Віадук Гленфіннан", "f": "Справжній міст у Шотландії, яким у фільмах їде Гоґвортс-експрес. Знімала сама."}];
 const bt = $('#btrack');
 bt.innerHTML = CLIPS.map(c => `<figure class="rcard vcard"><video data-src="video/${esc(c.v)}.mp4" poster="images2/${esc(c.v)}-poster.jpg" muted loop playsinline preload="none"></video><b>${esc(c.t)}</b><span>${esc(c.f)}</span></figure>`).join('');
 const vObs = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().catch(()=>{}); } else v.pause(); }), {threshold:.5});
