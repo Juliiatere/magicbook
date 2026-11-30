@@ -356,7 +356,7 @@ body:has(#product:not([hidden])) footer{margin-top:18px}
       <section class="glass" id="payment">
         <h2>Оплата</h2>
         <p>Додайте речі в кошик і натисніть «Оформити замовлення» — оберіть Telegram, Instagram чи Threads, і я отримаю ваш список. Підтверджу наявність і надішлю реквізити.</p>
-        <ul><li><b>Товари в наявності</b> — оплата в день, коли я відправляю посилку з Британії. До того часу річ заброньована за вами.</li><li><b>Під замовлення</b> — повна оплата одразу, бо я купую річ спеціально для вас.</li><li>🎁 <b>Знижка 10%</b> на замовлення від 1 000 ₴ — рахується в кошику автоматично.</li></ul>
+        <ul><li><b>Товари в наявності</b> — оплата в день, коли я відправляю посилку з Британії. До того часу річ заброньована за вами.</li><li><b>Під замовлення</b> — повна оплата одразу, бо я купую річ спеціально для вас.</li><li>🎁 <b>Знижка 10%</b> на замовлення від 1 500 ₴ — рахується в кошику автоматично.</li></ul>
       </section>
       <section class="glass" id="condition">
         <h2>Стан речей</h2>
@@ -787,7 +787,7 @@ $('#cartX').addEventListener('click', () => sheet('#cart', '#cartBg', false));
 $('#cartBg').addEventListener('click', () => sheet('#cart', '#cartBg', false));
 try { $('#cartNote').value = localStorage.getItem('mfb-note') || ''; } catch (e) {}
 $('#cartNote').addEventListener('input', () => { try { localStorage.setItem('mfb-note', $('#cartNote').value); } catch (e) {} });
-const DISC_FROM = 1000, DISC = .10;
+const DISC_FROM = 1500, DISC = .10;
 const UPSELL = ['shortbread','tunnocks','yorkshire-tea','cadbury-santa','choc-big'];   // що пропонувати в кошику
 const discount = s => s >= DISC_FROM ? Math.round(s * DISC) : 0;
 const orderText = (list, note) => {
