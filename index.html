@@ -85,16 +85,14 @@ header{position:sticky;top:0;z-index:20;padding:10px 14px}
 .chip[aria-pressed=true]{background:var(--wine);color:#fff;border-color:var(--wine)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 /* картка товару як у референсі */
-.card{background:var(--card);border-radius:24px;padding:6px;box-shadow:0 8px 24px rgba(53,30,40,.08);text-decoration:none;display:flex;flex-direction:column}
-.media{position:relative;border-radius:19px;background:var(--wine);overflow:visible}
-.media .ph{aspect-ratio:1/1.12;border-radius:19px;overflow:hidden;background:#d9c8cf}
+.card{background:var(--card);border-radius:24px;padding:6px;box-shadow:0 8px 24px rgba(53,30,40,.08);text-decoration:none;display:flex;flex-direction:column;overflow:hidden}
+.media{position:relative}
+.media .ph{position:relative;z-index:1;aspect-ratio:1/1.12;border-radius:19px;overflow:hidden;background:#d9c8cf}
+.media .ph.notched{border-radius:0;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .media .ph img{width:100%;height:100%;object-fit:cover}
-.media .band{padding:5px 8px 6px;text-align:center;color:#F6E9EE;font-size:11.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.price{position:absolute;top:-3px;right:-3px;background:var(--card);padding:7px 5px 7px 10px;border-bottom-left-radius:16px;font:700 16px/1 Manrope,sans-serif;color:var(--ink);letter-spacing:-.3px;white-space:nowrap;border-top-right-radius:22px}
-.price::before,.price::after{content:"";position:absolute;width:16px;height:16px;background:radial-gradient(circle at 0 100%,transparent 15.5px,var(--card) 16px)}
-.price::before{right:100%;top:3px}
-.price::after{right:3px;top:100%}
-.status{position:absolute;left:7px;top:7px;padding:3px 8px;border-radius:99px;font-size:11.5px;font-weight:700;color:var(--plum);background:rgba(255,255,255,.94);border:0;backdrop-filter:none}
+.media .band{margin-top:-19px;padding:24px 8px 6px;border-radius:0 0 19px 19px;background:var(--wine);text-align:center;color:#F6E9EE;font-size:11.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.price{position:absolute;top:0;right:0;z-index:2;padding:3px 3px 8px 12px;font:700 16px/1 Manrope,sans-serif;color:var(--ink);letter-spacing:-.3px;white-space:nowrap}
+.status{position:absolute;z-index:3;left:7px;top:7px;padding:3px 8px;border-radius:99px;font-size:11.5px;font-weight:700;color:var(--plum);background:rgba(255,255,255,.94);border:0;backdrop-filter:none}
 .status.sold{background:var(--plum);color:#fff}
 .status.order{background:rgba(93,30,51,.78);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .status.new{background:var(--wine);color:#fff;box-shadow:0 2px 8px rgba(93,30,51,.35)}
@@ -674,6 +672,16 @@ const card = p => `<a class="card ${p.status==='sold'?'is-sold':p.status==='last
   </div>
   <div class="row"><h3>${esc(p.title)}</h3></div>
   <div class="tags">${p.tags.slice(0,2).map(t => `<span>${esc(t)}</span>`).join('')}</div></a>`;
+/* виріз під ціну на фото картки (маска, без накладок) */
+const notch = () => document.querySelectorAll('.card').forEach(c => {
+  const ph = c.querySelector('.ph'), pr = c.querySelector('.price'); if (!ph || !pr) return;
+  const w = ph.offsetWidth, h = ph.offsetHeight, nw = pr.offsetWidth, nh = pr.offsetHeight, R = 19, r = 14;
+  if (!w || !h) return;
+  const d = `M0 ${R}A${R} ${R} 0 0 1 ${R} 0L${w-nw-r} 0A${r} ${r} 0 0 1 ${w-nw} ${r}L${w-nw} ${nh-r}A${r} ${r} 0 0 0 ${w-nw+r} ${nh}L${w-r} ${nh}A${r} ${r} 0 0 1 ${w} ${nh+r}L${w} ${h-R}A${R} ${R} 0 0 1 ${w-R} ${h}L${R} ${h}A${R} ${R} 0 0 1 0 ${h-R}Z`;
+  const url = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}' preserveAspectRatio='none'><path d='${d}'/></svg>`)}")`;
+  ph.style.webkitMaskImage = url; ph.style.maskImage = url; ph.classList.add('notched');
+});
+new ResizeObserver(() => requestAnimationFrame(notch)).observe(document.getElementById('grid'));
 const renderGrid = () => {
   const rank = p => p.status==='sold' ? 2 : p.status==='order' ? 1 : 0;
   let list = PRODUCTS.filter(p => cat === 'Усі' || p.cat === cat).sort((a,b) => rank(a) - rank(b) || (b.top||0) - (a.top||0));
@@ -686,6 +694,7 @@ const renderGrid = () => {
     const t = list.filter(p => p.top).sort((a,b) => b.top - a.top); list = [...t, ...list.filter(p => !p.top)];
   }
   $('#grid').innerHTML = list.map(card).join('') || '<p class="note">Тут поки порожньо — загляньте пізніше.</p>';
+  requestAnimationFrame(notch);
   $('#count').textContent = list.length + ' шт.';
   $('#chips').innerHTML = CATS.filter(c => c === 'Усі' || PRODUCTS.some(p => p.cat === c))
     .map(c => `<button class="chip" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
