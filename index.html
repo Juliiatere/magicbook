@@ -217,9 +217,9 @@ body:has(#product:not([hidden])) footer{margin-top:18px}
 .csheet{position:fixed;left:0;right:0;bottom:0;z-index:51;max-width:480px;margin:0 auto;max-height:88vh;overflow:auto;background:#fff;border-radius:28px 28px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(53,30,40,.2)}
 .csheet .btn{width:100%}
 .chead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.chead b{font-size:28px;color:var(--plum)}
-.ci{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #F0E6EA}
-.ci img{width:56px;height:56px;object-fit:cover;border-radius:12px}
-.ci .t{font-size:14px;font-weight:600;line-height:1.25;color:var(--ink)}.ci .pr{font-size:13.5px;color:var(--mute);margin-top:2px}
+.ci{display:grid;grid-template-columns:76px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #F0E6EA}
+.ci img{width:76px;height:76px;object-fit:cover;border-radius:14px}
+.ci .t{font-size:15.5px;font-weight:700;line-height:1.25;color:var(--ink)}.ci .pr{font-size:15px;font-weight:700;color:var(--wine);margin-top:4px}
 .qty{display:flex;align-items:center;gap:4px}.qty button{width:34px;height:34px;border:0;border-radius:10px;background:var(--chip);color:var(--plum);font-size:18px;font-weight:700}
 .qty span{min-width:18px;text-align:center;font-weight:700}
 .vv{font-weight:500;font-size:13px;color:var(--wine)}
@@ -230,24 +230,25 @@ body:has(#product:not([hidden])) footer{margin-top:18px}
 .del{width:36px;height:36px;border:0;border-radius:10px;background:none;color:var(--wine);display:grid;place-items:center}
 .del:active{background:rgba(93,30,51,.08)}
 .cempty{padding:20px 0;text-align:center;color:var(--mute)}
-.cnote{display:block;margin-top:12px;font-size:13.5px;color:var(--mute)}.cnote textarea{display:block;width:100%;margin-top:6px;padding:10px 12px;border:1px solid #E2D6DB;border-radius:14px;font:16px/1.4 Manrope,sans-serif;color:var(--ink);resize:vertical}
-.upsell{margin-top:14px}.upsell>b{display:block;font-size:14px;color:var(--plum);margin:0 2px 8px}
+.cnote{display:block;margin-top:10px;font-size:13.5px;color:var(--mute)}.cnote summary{cursor:pointer;color:var(--wine);font-weight:600;list-style:none;padding:6px 2px}.cnote summary::-webkit-details-marker{display:none}.cnote textarea{display:block;width:100%;margin-top:4px;padding:10px 12px;border:1px solid #E2D6DB;border-radius:14px;font:16px/1.4 Manrope,sans-serif;color:var(--ink);resize:vertical}
+.upsell{margin-top:16px}.upsell>b{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:0 2px 6px}
 .ups{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 2px}.ups::-webkit-scrollbar{display:none}
-.up{flex:0 0 138px;display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:16px;background:var(--chip)}
-.up img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px}
-.up span{font-size:12.5px;font-weight:600;line-height:1.25;color:var(--ink);flex:1}
-.up div{display:flex;justify-content:space-between;align-items:center}.up em{font-style:normal;font-weight:700;font-size:13px;color:var(--wine)}
-.up button{width:32px;height:32px;border:0;border-radius:10px;background:var(--wine);color:#fff;font-size:18px;font-weight:700}
-.cdisc{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;margin:12px 2px 0;font-size:13.5px;color:var(--mute)}.cdisc .ok{color:var(--wine);font-weight:700}
-.ctot{display:flex;justify-content:space-between;align-items:baseline;margin:14px 2px 4px;font-size:16px}.ctot b{font:800 24px/1 Manrope,sans-serif;color:var(--wine)}
-.cinfo{font-size:13px;color:var(--mute);margin:6px 2px 12px}
+.up{flex:0 0 218px;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 10px;border-radius:14px;background:var(--chip)}
+.up img{width:44px;height:44px;flex:none;object-fit:cover;border-radius:10px;order:2}
+.up span{display:block;font-size:12.5px;font-weight:600;line-height:1.2;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.up .ut{flex:1;min-width:0;order:1}
+.up em{display:block;font-style:normal;font-weight:700;font-size:12.5px;color:var(--wine);margin-top:2px}
+.up button{width:30px;height:30px;flex:none;order:3;border:0;border-radius:9px;background:var(--wine);color:#fff;font-size:17px;font-weight:700}
+.cdisc{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;margin:0 2px;font-size:13.5px;color:var(--mute)}.cdisc .ok{color:var(--wine);font-weight:700}
+.csum{margin-top:18px;padding:14px 14px 12px;border:2px dashed #E9C77A;border-radius:22px;background:#FFFCF5}
+.ctot{display:flex;justify-content:space-between;align-items:baseline;margin:8px 2px 4px}.ctot span{font:700 26px/1 "Cormorant Garamond",Georgia,serif;color:var(--plum)}.ctot b{font:800 26px/1 Manrope,sans-serif;color:var(--wine)}
+.cinfo{font-size:13px;line-height:1.45;color:var(--mute);margin:6px 2px 12px}.cnext{margin:8px 4px 0;font-size:12.5px;line-height:1.4;text-align:center;color:var(--mute)}
 .otext{white-space:pre-wrap;font:13px/1.45 Manrope,sans-serif;background:var(--chip);color:var(--ink);border-radius:14px;padding:10px 12px;max-height:150px;overflow:auto;margin:0 0 12px}
 .chs{display:grid;gap:8px}
 .si{width:30px;height:30px;flex:none}
 .ch{display:flex;flex-direction:row;align-items:center;gap:14px;min-height:58px;padding:8px 16px;border-radius:16px;text-decoration:none;color:#fff}
 .ch b{display:block;font-size:16px}.ch span{display:block;font-size:12.5px;opacity:.92}
 .tgc{background:#2481CC}.igc{background:linear-gradient(90deg,#C13584,#E1306C 50%,#F77737)}.thc{background:#111}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:70;padding:10px 16px;border-radius:14px;background:var(--plum);color:#fff;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.toast{position:fixed;left:50%;top:calc(78px + env(safe-area-inset-top));transform:translateX(-50%);z-index:70;padding:10px 16px;border-radius:14px;background:var(--plum);color:#fff;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 .buy .p{padding:0 10px;font:700 22px/1 Manrope,sans-serif;color:var(--plum);white-space:nowrap}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
@@ -404,12 +405,15 @@ body:has(#product:not([hidden])) footer{margin-top:18px}
   <div class="chead"><b class="serif">Кошик</b><button class="icon-btn" id="cartX" aria-label="Закрити кошик"><svg width="18" height="18" viewBox="0 0 24 24" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="cartList"></div>
   <div class="upsell" id="upsell"></div>
-  <label class="cnote">Побажання (листівка, підписати лист, розмір, смак)
-    <textarea id="cartNote" rows="2" placeholder="Напр.: листівка з поштовою скринькою, лист підписати для Марії"></textarea></label>
+  <details class="cnote" id="noteBox"><summary>+ Додати побажання (листівка, лист, розмір)</summary>
+    <textarea id="cartNote" rows="2" placeholder="Напр.: лист підписати для Марії"></textarea></details>
+  <div class="csum">
   <div class="cdisc" id="cartDisc"></div>
   <div class="ctot"><span>Разом</span><b id="cartSum">0 ₴</b></div>
   <p class="cinfo">Доставка з Британії в Україну вже в ціні. По Україні — за тарифами перевізника. 🎁 Листівка й лист — у подарунок.</p>
   <button class="btn" id="cartOrder">Оформити замовлення</button>
+  <p class="cnext">Далі оберете Telegram, Instagram чи Threads і надішлете мені список. На сайті нічого оплачувати не потрібно — реквізити надішлю в чаті.</p>
+  </div>
 </aside>
 
 <!-- вибір месенджера -->
@@ -772,7 +776,7 @@ const renderCart = () => {
     <div class="cact">${maxQ(p) > 1 ? `<div class="qty"><button data-d="-1" data-k="${cart.indexOf(x)}" aria-label="Менше">−</button><span>${x.q}</span><button data-d="1" data-k="${cart.indexOf(x)}" aria-label="Більше" ${x.q>=maxQ(p)?'disabled style="opacity:.35"':''}>+</button></div>` : ''}<button class="del" data-del="${cart.indexOf(x)}" aria-label="Видалити з кошика"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></div></div>`; }).join('')
     : '<p class="cempty">Кошик порожній — додайте щось чарівне ✨</p>';
   const ups = UPSELL.map(byId).filter(p => p && p.status !== 'sold' && !cart.some(x => x.id === p.id)).slice(0,3);
-  $('#upsell').innerHTML = cart.length && ups.length ? `<b>Додайте до посилки смаколик ☕</b><div class="ups">${ups.map(p => `<div class="up"><img src="${esc(p.imgs[0])}" alt=""><span>${esc(p.title)}</span><div><em>${esc(money(p.price))}</em><button data-up="${esc(p.id)}" aria-label="Додати ${esc(p.title)}">+</button></div></div>`).join('')}</div>` : '';
+  $('#upsell').innerHTML = cart.length && ups.length ? `<b>Додати до посилки смаколик ☕</b><div class="ups">${ups.map(p => `<div class="up"><div class="ut"><span>${esc(p.title)}</span><em>${esc(money(p.price))}</em></div><img src="${esc(p.imgs[0])}" alt=""><button data-up="${esc(p.id)}" aria-label="Додати ${esc(p.title)}">+</button></div>`).join('')}</div>` : '';
   const sub = cartSum(cart), dsc = discount(sub);
   $('#cartSum').textContent = money(sub - dsc);
   $('#cartDisc').innerHTML = !cart.length ? '' : dsc ? `<span>Сума ${esc(money(sub))}</span><span class="ok">−10% знижка: −${esc(money(dsc))}</span>` : `<span>Додайте ще на ${esc(money(DISC_FROM - sub))} — і отримаєте знижку 10% 🎁</span>`;
@@ -785,7 +789,7 @@ const openCart = () => { renderCart(); sheet('#cart', '#cartBg', true); };
 $('#cartBtn').addEventListener('click', openCart);
 $('#cartX').addEventListener('click', () => sheet('#cart', '#cartBg', false));
 $('#cartBg').addEventListener('click', () => sheet('#cart', '#cartBg', false));
-try { $('#cartNote').value = localStorage.getItem('mfb-note') || ''; } catch (e) {}
+try { $('#cartNote').value = localStorage.getItem('mfb-note') || ''; if ($('#cartNote').value) $('#noteBox').open = true; } catch (e) {}
 $('#cartNote').addEventListener('input', () => { try { localStorage.setItem('mfb-note', $('#cartNote').value); } catch (e) {} });
 const DISC_FROM = 1500, DISC = .10;
 const UPSELL = ['shortbread','tunnocks','yorkshire-tea','cadbury-santa','choc-big'];   // що пропонувати в кошику
