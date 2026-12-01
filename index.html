@@ -200,6 +200,7 @@ body:has(#product:not([hidden])) footer{margin-top:18px}
 .pv p{margin:0 0 10px}
 .story{margin:6px 0 16px}.story video,.story img{display:block;width:100%;max-height:70vh;object-fit:cover;border-radius:20px;background:#E9DDE2}
 .story figcaption{margin-top:8px;font-size:13px;line-height:1.4;color:var(--mute)}
+.discrib{position:absolute;left:7px;top:36px;z-index:3;padding:4px 9px;border-radius:99px;background:var(--wine);color:#fff;font-size:12px;font-weight:800;box-shadow:0 2px 8px rgba(93,30,51,.35)}
 .giftrib{position:absolute;left:8px;bottom:34px;z-index:3;max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis;padding:4px 9px;border-radius:99px;background:#E9C77A;color:#3A1B0E;font-size:11px;font-weight:700;box-shadow:0 2px 8px rgba(122,74,18,.3);white-space:nowrap}
 .giftbox{margin:8px 0 12px;padding:10px 14px;border-radius:16px;border:2px dashed #E9C77A;background:#FFFCF5;color:var(--plum);font-size:14.5px;line-height:1.4}
 .gbox{margin-top:14px;padding:14px 16px;border-radius:18px;background:#F6E9EE;color:var(--plum);font-size:14px}
@@ -448,6 +449,7 @@ const SLIDES = [
   {img:'images2/studio-entrance.jpg', cat:'Сувеніри', tag:'Warner Bros. Studio Tour', title:'Прямо зі студії Гаррі Поттера', text:'Я сама їжджу на студію під Лондоном і в магазин на King\'s Cross — тому все оригінальне.'},
   {img:'images/pm-hedwig.jpg', cat:'Під замовлення', tag:'Під замовлення', title:'Гедвіґа, капці, кружки — під вас', text:'Куплю в Британії спеціально для вас. Замовлення до 10 грудня.'},
   {img:'images2/studio-castle.jpg', cat:null, find:1, tag:'Пошук під замовлення', title:'Шукаєте щось особливе?', text:'Конкретну книгу, видання, сувенір чи мерч — напишіть, і я пошукаю в Британії та привезу разом із посилкою.'},
+  {img:'images/gift.jpg', cat:null, link:'payment', tag:'Знижка', title:'−10% на замовлення від 1 500 ₴', text:'Знижка рахується в кошику автоматично. Додайте книгу, листівку чи смаколик — і отримайте 10%.'},
   {img:'images2/xmas-cards.jpg', cat:null, link:'gift', tag:'Подарунок до замовлення', title:'Листівка й лист — у кожній посилці', text:'Британська різдвяна листівка на вибір або сюрпризом і лист у конверті з гербом Гоґвортсу. Відправка в середині грудня.'}
 ];
 
@@ -688,7 +690,7 @@ const card = p => `<a class="card ${p.status==='sold'?'is-sold':p.status==='last
     <div class="ph"><img src="${esc(p.imgs[0])}" alt="${esc(p.title)}" loading="lazy"></div>
     <span class="price">${p.price==null?'? ₴':esc(money(p.price))}</span>
     <span class="status ${p.isnew?'new':p.status}">${p.badge||STATUS[p.status]}</span>
-    ${p.gift?`<span class="giftrib">🎁 Листівка в подарунок</span>`:''}<div class="band">${esc(p.band)}</div>
+    ${p.gift?`<span class="giftrib">🎁 Листівка в подарунок</span>`:''}${p.price>=1500&&p.status!=='sold'?`<span class="discrib">−10%</span>`:''}<div class="band">${esc(p.band)}</div>
   </div>
   <div class="row"><h3>${esc(p.title)}</h3></div>
   <div class="tags">${p.tags.slice(0,2).map(t => `<span>${esc(t)}</span>`).join('')}</div></a>`;
@@ -737,6 +739,7 @@ const showProduct = p => {
       <span class="tag" style="${p.status==='sold'?'background:#351E28;color:#fff':p.status==='last'?'background:#E9C77A;color:#3A1B0E':''}">${p.badge||STATUS[p.status]}</span>
       <h1>${esc(p.title)}</h1>
       ${p.status==='sold'?`<div class="giftbox">✨ <b>Цей уже знайшов свого власника.</b> Але я часто знаходжу схожі речі в Британії — натисніть «Хочу теж!», і я пошукаю такий для вас.</div>`:''}
+      ${p.price>=1500&&p.status!=='sold'?`<div class="giftbox">💸 <b>−10% вже діє:</b> при замовленні ${esc(money(p.price - Math.round(p.price*.1)))} замість ${esc(money(p.price))}. Знижка рахується в кошику автоматично.</div>`:''}
       ${p.gift?`<div class="giftbox">🎁 <b>Подарунок:</b> ${esc(p.gift)}. Оберіть листівку і напишіть її назву в побажаннях до замовлення.</div>`:''}
       <div class="big">${esc(money(p.price))}</div>
       <dl><dt>Стан</dt><dd>${esc(p.cond)}</dd><dt>Звідки</dt><dd>${esc(p.origin)}</dd><dt>Рік / термін</dt><dd>${esc(p.year)}</dd><dt>Категорія</dt><dd>${esc(p.cat)}</dd></dl>
