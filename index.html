@@ -106,6 +106,7 @@ header{position:sticky;top:0;z-index:20;padding:10px 14px}
 .tags{display:flex;flex-wrap:wrap;gap:4px;padding:0 4px;margin-top:auto}
 .tags span{padding:3px 8px;border-radius:99px;background:var(--chip);font-size:11.5px;color:#2F3B48}
 .note{margin:10px 4px 0;font-size:13px;color:var(--mute)}
+.morebtn{width:100%;margin-top:14px;border:1.5px solid rgba(93,30,51,.25);color:var(--wine);background:rgba(255,255,255,.7)}
 .findbox{margin-top:16px;padding:18px;border-radius:24px;background:#fff;border:2px dashed #E9C77A;box-shadow:0 8px 24px rgba(53,30,40,.06)}
 .findbox b{display:block;font:700 24px/1.1 "Cormorant Garamond",Georgia,serif;color:var(--plum)}.findbox p{margin:6px 0 12px;font-size:15px}
 .reviews{margin-top:30px}
@@ -315,6 +316,7 @@ body:has(#product:not([hidden])) footer{margin-top:18px}
     <div class="catwrap">
     <div class="chips" id="chips" role="group" aria-label="Категорії"></div>
     <div class="grid" id="grid"></div>
+    <button class="btn light morebtn" id="more" hidden>Показати ще</button>
     <div class="findbox"><b>Не знайшли, що шукали?</b><p>Можу знайти й замовити для вас у Британії конкретну книгу, видання, сувенір чи мерч Гаррі Поттера. Напишіть, що шукаєте, — пошукаю в charity shops, книгарнях і магазинах і скажу ціну.</p><button class="btn findbtn">Написати, що шукаю</button></div>
     </div>
     
@@ -676,7 +678,7 @@ const slides = $('#slides'), dots = $('#dots');
 slides.innerHTML = SLIDES.map((s,i) => `<div class="slide" role="group" aria-label="${i+1} з ${SLIDES.length}">
   <img src="${esc(s.img)}" style="${s.pos?`object-position:${esc(s.pos)}`:''}" alt="" ${i?'loading="lazy"':''}>
   <div class="panel glass ${s.top?'top':''}"><span class="tag">${esc(s.tag)}</span><h2>${esc(s.title)}</h2><p>${esc(s.text)}</p>${s.find?`<button class="go findbtn">Написати, що шукаю →</button>`:s.cat?`<button class="go" data-cat="${esc(s.cat)}">Дивитись →</button>`:s.link?`<a class="go" href="#${esc(s.link)}" style="display:inline-flex;align-items:center;text-decoration:none">Детальніше →</a>`:''}</div></div>`).join('');
-slides.addEventListener('click', e => { const b = e.target.closest('.go'); if (!b) return; cat = b.dataset.cat; renderGrid(); document.getElementById('catalog').scrollIntoView({behavior:'smooth'}); });
+slides.addEventListener('click', e => { const b = e.target.closest('.go'); if (!b) return; cat = b.dataset.cat; showAll = false; renderGrid(); document.getElementById('catalog').scrollIntoView({behavior:'smooth'}); });
 dots.innerHTML = SLIDES.map((_,i) => `<button aria-label="Банер ${i+1}" data-i="${i}"></button>`).join('');
 let cur = 0;
 const go = i => { cur = (i + SLIDES.length) % SLIDES.length; slides.scrollTo({left: slides.clientWidth * cur + 10 * cur, behavior:'smooth'}); };
@@ -708,6 +710,8 @@ const notch = () => document.querySelectorAll('.card').forEach(c => {
   ph.style.webkitMaskImage = url; ph.style.maskImage = url; ph.classList.add('notched');
 });
 new ResizeObserver(() => requestAnimationFrame(notch)).observe(document.getElementById('grid'));
+const PAGE = 12;   // скільки товарів показувати спочатку
+let showAll = false;
 const renderGrid = () => {
   const rank = p => p.status==='sold' ? 2 : p.status==='order' ? 1 : 0;
   let list = PRODUCTS.filter(p => cat === 'Усі' || p.cat === cat).sort((a,b) => rank(a) - rank(b) || (b.top||0) - (a.top||0));
@@ -719,13 +723,17 @@ const renderGrid = () => {
     list = [...mixed, ...list.filter(p => !mixed.includes(p))];
     const t = list.filter(p => p.top).sort((a,b) => b.top - a.top); list = [...t, ...list.filter(p => !p.top)];
   }
-  $('#grid').innerHTML = list.map(card).join('') || '<p class="note">Тут поки порожньо — загляньте пізніше.</p>';
+  const total = list.length, cut = !showAll && total > PAGE + 2;
+  $('#grid').innerHTML = (cut ? list.slice(0, PAGE) : list).map(card).join('') || '<p class="note">Тут поки порожньо — загляньте пізніше.</p>';
+  $('#more').hidden = !cut;
+  if (cut) $('#more').textContent = `Показати ще (${total - PAGE})`;
   requestAnimationFrame(notch);
   $('#count').textContent = list.length + ' шт.';
   $('#chips').innerHTML = CATS.filter(c => c === 'Усі' || PRODUCTS.some(p => p.cat === c))
     .map(c => `<button class="chip" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
 };
-$('#chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { cat = b.dataset.c; renderGrid(); const c = document.getElementById('catalog'); if (c.getBoundingClientRect().top < 0) c.scrollIntoView(); } });
+$('#more').addEventListener('click', () => { const n = document.querySelectorAll('#grid .card').length; showAll = true; renderGrid(); const c = document.querySelectorAll('#grid .card')[n]; if (c) c.scrollIntoView({behavior:'smooth', block:'center'}); });
+$('#chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { cat = b.dataset.c; showAll = false; renderGrid(); const c = document.getElementById('catalog'); if (c.getBoundingClientRect().top < 0) c.scrollIntoView(); } });
 renderGrid();
 
 /* сторінка товару */
