@@ -249,6 +249,7 @@ body:has(#product:not([hidden])) footer{margin-top:18px}
 .ch b{display:block;font-size:16px}.ch span{display:block;font-size:12.5px;opacity:.92}
 .tgc{background:#2481CC}.igc{background:linear-gradient(90deg,#C13584,#E1306C 50%,#F77737)}.thc{background:#111}
 .toast{position:fixed;left:50%;top:calc(78px + env(safe-area-inset-top));transform:translateX(-50%);z-index:70;padding:10px 16px;border-radius:14px;background:var(--plum);color:#fff;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.soldbar .p{font-size:15px!important;color:var(--mute)!important}
 .buy .p{padding:0 10px;font:700 22px/1 Manrope,sans-serif;color:var(--plum);white-space:nowrap}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
@@ -709,7 +710,7 @@ renderGrid();
 const track = (path, title) => { try { if (window.goatcounter && goatcounter.count) goatcounter.count({path, title}); } catch (e) {} };
 const showProduct = p => {
   track('/item/' + p.id, p.title);
-  $('#home').hidden = true; $('#product').hidden = false; $('#buy').hidden = p.status === 'sold';
+  $('#home').hidden = true; $('#product').hidden = false; $('#buy').hidden = false; document.getElementById('buy').classList.toggle('soldbar', p.status === 'sold');
   $('#product').innerHTML = `<button class="back glass" id="back">← До каталогу</button>
     <div class="gwrap">
       ${p.imgs.length>1?`<div class="bars">${p.imgs.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div><span class="gcount">1 / ${p.imgs.length}</span>`:''}
@@ -719,6 +720,7 @@ const showProduct = p => {
     <div class="sheet">
       <span class="tag" style="${p.status==='sold'?'background:#351E28;color:#fff':p.status==='last'?'background:#E9C77A;color:#3A1B0E':''}">${p.badge||STATUS[p.status]}</span>
       <h1>${esc(p.title)}</h1>
+      ${p.status==='sold'?`<div class="giftbox">✨ <b>Цей уже знайшов свого власника.</b> Але я часто знаходжу схожі речі в Британії — натисніть «Хочу теж!», і я пошукаю такий для вас.</div>`:''}
       ${p.gift?`<div class="giftbox">🎁 <b>Подарунок:</b> ${esc(p.gift)}. Оберіть листівку і напишіть її назву в побажаннях до замовлення.</div>`:''}
       <div class="big">${esc(money(p.price))}</div>
       <dl><dt>Стан</dt><dd>${esc(p.cond)}</dd><dt>Звідки</dt><dd>${esc(p.origin)}</dd><dt>Рік / термін</dt><dd>${esc(p.year)}</dd><dt>Категорія</dt><dd>${esc(p.cat)}</dd></dl>
@@ -728,14 +730,15 @@ const showProduct = p => {
       <div class="gbox"><b>🎁 До кожного замовлення в подарунок</b><ul><li>британська різдвяна листівка — на ваш вибір або сюрпризом</li><li>лист у конверті з гербом Гоґвортсу — підписаний від руки або порожній, щоб ви написали самі</li><li>святкове пакування</li></ul><small>Пакування, листівки й конверти можуть відрізнятися залежно від того, що є в наявності.</small></div>
       <p class="note" style="margin:10px 0 0">Відправка однією посилкою з Британії приблизно в середині грудня. Більше фото — на запит у Telegram.</p>
     </div>`;
-  $('#buyPrice').textContent = money(p.price);
+  $('#buyPrice').textContent = p.status === 'sold' ? (p.badge || 'Продано') : money(p.price);
   $('#buyBtn').textContent = p.price==null ? 'Запитати' : 'Замовити';
   const vsel = (p.variants||[]).map(() => 0);
   document.querySelectorAll('.vpick button').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.vi; vsel[i] = Math.max(0, Math.min(20, vsel[i] + +b.dataset.vd)); $('#vq'+i).textContent = vsel[i]; $('#addBtn').textContent = 'У кошик'; }));
   const picked = () => p.variants ? vsel.map((q,i) => ({id:p.id, v:p.variants[i], q})).filter(x => x.q) : [{id:p.id, q:1}];
   const needPick = () => { if (p.variants && !picked().length) { toast('Оберіть смак ☝️'); document.querySelector('.vpick').scrollIntoView({behavior:'smooth', block:'center'}); return true; } };
   $('#buyBtn').onclick = () => { if (p.price != null && needPick()) return; openChoose(orderText(picked(), '')); };
-  $('#addBtn').hidden = p.price==null;
+  $('#addBtn').hidden = p.price==null || p.status === 'sold';
+  if (p.status === 'sold') { $('#buyBtn').textContent = '✨ Хочу теж!'; $('#buyBtn').onclick = () => { track('/want/' + p.id, 'Хочу теж: ' + p.title); openChoose(`Привіт! Бачу, що «${p.title}» вже ${(p.badge||'продано').toLowerCase()}. Хочу теж такий! Можете знайти схожий? ${location.href.split('#')[0]}#${p.id}`); }; }
   const inC = () => !p.variants && cart.some(x => x.id === p.id);
   $('#addBtn').textContent = inC() ? '✓ У кошику' : 'У кошик';
   $('#addBtn').onclick = () => { if (inC()) return openCart(); if (needPick()) return; picked().forEach(x => addToCart(x.id, x.v, x.q, true)); toast('Додано в кошик 🛍'); $('#addBtn').textContent = '✓ У кошику'; };
