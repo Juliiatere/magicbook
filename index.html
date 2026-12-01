@@ -200,6 +200,8 @@ body:has(#product:not([hidden])) footer{margin-top:18px}
 .pv p{margin:0 0 10px}
 .story{margin:6px 0 16px}.story video,.story img{display:block;width:100%;max-height:70vh;object-fit:cover;border-radius:20px;background:#E9DDE2}
 .story figcaption{margin-top:8px;font-size:13px;line-height:1.4;color:var(--mute)}
+.giftrib{position:absolute;left:8px;bottom:34px;z-index:3;max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis;padding:4px 9px;border-radius:99px;background:#E9C77A;color:#3A1B0E;font-size:11px;font-weight:700;box-shadow:0 2px 8px rgba(122,74,18,.3);white-space:nowrap}
+.giftbox{margin:8px 0 12px;padding:10px 14px;border-radius:16px;border:2px dashed #E9C77A;background:#FFFCF5;color:var(--plum);font-size:14.5px;line-height:1.4}
 .gbox{margin-top:14px;padding:14px 16px;border-radius:18px;background:#F6E9EE;color:var(--plum);font-size:14px}
 .gbox ul{margin:6px 0 6px;padding-left:18px}.gbox li{margin:2px 0}.gbox small{display:block;font-size:12.5px;color:var(--mute)}
 .buy{position:fixed;left:0;right:0;bottom:0;z-index:15;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
@@ -545,7 +547,7 @@ const PRODUCTS = [
    imgs:['images/pb-set.jpg','images/pb-set-box.jpg','images/pb-set-stack.jpg','images/pb-set-side.jpg','images/pb-set-back.jpg'], cond:'Вживаний, добрий', band:'Bloomsbury, близько 2000 р.',
    tags:['М\'яка обкладинка','Bloomsbury','Коробка'], origin:'Англія', year:'близько 2000',
    desc:'Перші три книги в оригінальній коробці «It\'s Magic!» від британського видавництва Bloomsbury — той самий набір, з яким багато британських дітей уперше потрапили до Гоґвортсу.\n\nУ наборі:\n📕 Harry Potter and the Philosopher\'s Stone — з легендарною першою обкладинкою Томаса Тейлора (Гоґвортс-експрес і платформа 9¾)\n📗 Harry Potter and the Chamber of Secrets — летючий «Форд Англія»\n📘 Harry Potter and the Prisoner of Azkaban — Гаррі на гіпогрифі Бакбіку на тлі місяця\n\nМ\'які обкладинки з написами «Triple Smarties Gold Award Winner» і «Winner of the 1999 Whitbread Children\'s Book of the Year». На коробці — оригінальна ціна £18.00 і ISBN 0-7475-5322-X.\n\nСтан: книги в доброму стані, обкладинки яскраві, сторінки трохи пожовкли від часу. На коробці є сліди часу — потерті кути та кілька світлих плямок на торці. Додаткові фото — на запит.'},
-  {id:'boxset-1-4', top:4, cat:'Книги', title:'Колекція 1–4 у твердих обкладинках у коробці', price:2900, status:'in',
+  {id:'boxset-1-4', gift:'Будь-яка листівка з каталогу — у подарунок', top:4, cat:'Книги', title:'Колекція 1–4 у твердих обкладинках у коробці', price:2900, status:'in',
    imgs:['images2/c14-flat.jpg','images2/c14-box.jpg','images2/c14-stack.jpg','images2/c14-jackets.jpg','images2/c14-ps.jpg','images2/c14-poa.jpg','images2/c14-gof.jpg','images2/c14-copyright.jpg','images/boxset.jpg'], cond:'Книги — ідеальний', band:'Тверді обкладинки, у коробці',
    tags:['Тверді обкладинки','Суперобкладинки','Bloomsbury'], origin:'Англія', year:'кінець 1990-х – 2000',
    desc:'Справжня знахідка для колекціонера: The Harry Potter Collection — перші чотири книги в твердих обкладинках (hardback) із суперобкладинками, зібрані в оригінальну фірмову коробку Bloomsbury. Philosopher\'s Stone, Chamber of Secrets, Prisoner of Azkaban і Goblet of Fire — з класичними ілюстраціями, з якими історія вперше підкорила світ.\n\n📕 Під суперобкладинками — тверді палітурки з тими самими яскравими малюнками: Гоґвортс-експрес, летючий «Форд Англія», Бакбік на тлі місяця й дракон із «Келиха вогню». На суперобкладинках — оригінальні британські ціни £10.99 і £14.99.\n\nТакі комплекти в коробці, та ще й у твердих обкладинках, сьогодні знайти дуже важко — більшість давно розійшлися по колекціях або зачитані до дірок.\n\nСтан: книги в ідеальному стані — рівні, чисті, без записів, суперобкладинки цілі. Коробка має легкі сліди часу на кутах. Philosopher\'s Stone — британське видання Bloomsbury близько 2000 року (рядок друку «28 29 30»).'},
@@ -669,7 +671,7 @@ const card = p => `<a class="card ${p.status==='sold'?'is-sold':p.status==='last
     <div class="ph"><img src="${esc(p.imgs[0])}" alt="${esc(p.title)}" loading="lazy"></div>
     <span class="price">${p.price==null?'? ₴':esc(money(p.price))}</span>
     <span class="status ${p.isnew?'new':p.status}">${p.badge||STATUS[p.status]}</span>
-    <div class="band">${esc(p.band)}</div>
+    ${p.gift?`<span class="giftrib">🎁 Листівка в подарунок</span>`:''}<div class="band">${esc(p.band)}</div>
   </div>
   <div class="row"><h3>${esc(p.title)}</h3></div>
   <div class="tags">${p.tags.slice(0,2).map(t => `<span>${esc(t)}</span>`).join('')}</div></a>`;
@@ -717,6 +719,7 @@ const showProduct = p => {
     <div class="sheet">
       <span class="tag" style="${p.status==='sold'?'background:#351E28;color:#fff':p.status==='last'?'background:#E9C77A;color:#3A1B0E':''}">${p.badge||STATUS[p.status]}</span>
       <h1>${esc(p.title)}</h1>
+      ${p.gift?`<div class="giftbox">🎁 <b>Подарунок:</b> ${esc(p.gift)}. Оберіть листівку і напишіть її назву в побажаннях до замовлення.</div>`:''}
       <div class="big">${esc(money(p.price))}</div>
       <dl><dt>Стан</dt><dd>${esc(p.cond)}</dd><dt>Звідки</dt><dd>${esc(p.origin)}</dd><dt>Рік / термін</dt><dd>${esc(p.year)}</dd><dt>Категорія</dt><dd>${esc(p.cat)}</dd></dl>
       ${p.variants && p.status!=='sold' ? `<div class="vpick"><b>${esc(p.vlabel||'Оберіть смак')} <small>(можна кілька)</small></b>${p.variants.map((v,i)=>`<div class="vrow"><span>${esc(v)}</span><div class="qty"><button data-vd="-1" data-vi="${i}" aria-label="Менше">−</button><span id="vq${i}">0</span><button data-vd="1" data-vi="${i}" aria-label="Більше">+</button></div></div>`).join('')}</div>` : ''}
@@ -816,7 +819,7 @@ const UPSELL = ['shortbread','tunnocks','yorkshire-tea','cadbury-santa','choc-bi
 const discount = s => s >= DISC_FROM ? Math.round(s * DISC) : 0;
 const orderText = (list, note) => {
   const base = location.protocol.startsWith('http') ? location.href.split('#')[0] : 'https://magicfrombritain.netlify.app/';
-  const lines = list.map((x,i) => { const p = byId(x.id); return `${i+1}. ${p.title}${x.v?` (${x.v.replace(/^\S+ (?=[A-Z])/,'')})`:''}${x.q>1?` × ${x.q}`:''} — ${money(p.price == null ? null : p.price * x.q)}${p.status==='order'?' (під замовлення)':''}\n   ${base}#${p.id}`; });
+  const lines = list.map((x,i) => { const p = byId(x.id); return `${i+1}. ${p.title}${x.v?` (${x.v.replace(/^\S+ (?=[A-Z])/,'')})`:''}${x.q>1?` × ${x.q}`:''} — ${money(p.price == null ? null : p.price * x.q)}${p.status==='order'?' (під замовлення)':''}${p.gift?' + 🎁 листівка в подарунок':''}\n   ${base}#${p.id}`; });
   return `Привіт! Хочу замовити:\n${lines.join('\n')}${discount(cartSum(list)) ? `\n\nСума: ${money(cartSum(list))}\nЗнижка 10%: −${money(discount(cartSum(list)))}` : ''}\n\nРазом: ${money(cartSum(list) - discount(cartSum(list)))}${note ? `\nПобажання: ${note}` : ''}`;
 };
 let curText = '';
