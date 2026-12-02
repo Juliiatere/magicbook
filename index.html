@@ -857,7 +857,7 @@ $('#cartBg').addEventListener('click', () => sheet('#cart', '#cartBg', false));
 try { $('#cartNote').value = localStorage.getItem('mfb-note') || ''; if ($('#cartNote').value) $('#noteBox').open = true; } catch (e) {}
 $('#cartNote').addEventListener('input', () => { try { localStorage.setItem('mfb-note', $('#cartNote').value); } catch (e) {} });
 const DISC_FROM = 1500, DISC = .10;
-const UPSELL = ['shortbread','tunnocks','yorkshire-tea','cadbury-santa','choc-big'];   // що пропонувати в кошику
+const UPSELL = ['tunnocks-single','shortbread','tunnocks','yorkshire-tea','cadbury-santa','choc-big'];   // що пропонувати в кошику
 const discount = s => s >= DISC_FROM ? Math.round(s * DISC) : 0;
 const orderText = (list, note) => {
   const base = location.protocol.startsWith('http') ? location.href.split('#')[0] : 'https://magicfrombritain.netlify.app/';
