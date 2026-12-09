@@ -97,6 +97,23 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--wine);outline-of
 .btn[disabled]{opacity:.6}
 .hint{font-size:12.5px;color:var(--mute);margin-top:6px}
 .err{color:#A0262B;font-size:13.5px;margin-top:8px}
+.help{width:40px;height:40px;flex:none;border:0;border-radius:12px;background:var(--plum);color:#fff;font-weight:700;font-size:18px}
+.tour{position:fixed;inset:0;z-index:70;display:none}
+.tour.on{display:block}
+.tour .shade{position:absolute;inset:0}
+.spot{position:fixed;border-radius:18px;box-shadow:0 0 0 9999px rgba(24,12,18,.72),0 0 0 3px #F2D58A;transition:all .3s ease;pointer-events:none}
+.tip{position:fixed;left:14px;right:14px;max-width:452px;margin:0 auto;padding:16px;border-radius:22px;background:#fff;box-shadow:0 16px 40px rgba(0,0,0,.3);transition:top .3s ease}
+.tip h3{margin:0 0 4px;font:700 22px/1.15 "Cormorant Garamond",Georgia,serif;color:var(--plum)}
+.tip p{margin:0;font-size:14.5px;color:var(--ink)}
+.tip .dots{display:flex;gap:5px;margin:12px 0 10px}
+.tip .dots i{width:7px;height:7px;border-radius:99px;background:#E3D6DB}
+.tip .dots i.on{width:20px;background:var(--wine)}
+.tip .nav{display:flex;gap:8px;align-items:center}
+.tip .nav button{min-height:44px;padding:0 16px;border-radius:14px;border:0;font-weight:700}
+.tip .next{margin-left:auto;background:var(--wine);color:#fff}
+.tip .back{background:var(--chip);color:var(--plum)}
+.tip .never{display:block;margin-top:10px;border:0;background:none;padding:6px 0;color:var(--mute);font-size:13px;text-decoration:underline}
+@media (prefers-reduced-motion:reduce){.spot,.tip{transition:none}}
 .toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:60;padding:10px 16px;border-radius:14px;background:var(--plum);color:#fff;font-size:14px;display:none}
 .how{margin-top:18px;padding:14px 16px;border-radius:var(--r);font-size:13.5px;color:var(--plum)}
 .how h2{margin:0 0 6px;font:700 22px/1.1 "Cormorant Garamond",Georgia,serif}
@@ -121,6 +138,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--wine);outline-of
     <span class="seal" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#5D1E33" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="20" stroke-width="1.6"/><circle cx="24" cy="24" r="13" stroke-width="1.4"/><circle cx="24" cy="24" r="10.6" stroke-width=".8" stroke-dasharray="1.2 1.8" opacity=".7"/><path stroke-width="1.6" d="M26.4 15.2 19 25.2h5l-1.8 8 7.9-10.6h-5z"/></svg></span>
     <span><b>Magic from Britain 🇬🇧</b><small id="sub">мої замовлення</small></span>
   </a>
+  <button class="help" id="helpBtn" hidden aria-label="Як користуватися сторінкою">?</button>
 </div></header>
 
 <main class="wrap" id="app">
@@ -167,6 +185,13 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--wine);outline-of
   </section>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<div class="tour" id="tour" role="dialog" aria-modal="true" aria-labelledby="tipT">
+  <div class="shade" id="tourShade"></div>
+  <div class="spot" id="spot"></div>
+  <div class="tip" id="tip"><h3 id="tipT"></h3><p id="tipP"></p><div class="dots" id="tipDots"></div>
+    <div class="nav"><button class="back" id="tBack">Назад</button><button class="next" id="tNext">Далі</button></div>
+    <button class="never" id="tNever">Більше не показувати</button></div>
+</div>
 
 <script>
 const SB = 'https://ntvzgnzgiqbodirlaame.supabase.co';
@@ -207,9 +232,10 @@ async function load(){
       if(!d) throw new Error('bad token');
       items = d.items; $('hello').textContent = `${d.name}, ваші замовлення`; $('sub').textContent = 'мої замовлення';
       $('lead').textContent = 'Тут видно все, що ви попросили знайти: що вже замовлено, що в мене, що відправлено, і що оплачено.';
-      $('how').hidden = false;
+      $('how').hidden = false; $('helpBtn').hidden = false;
     }
     $('fab').hidden = false; render();
+    if(!ADMIN && !tourOff()) setTimeout(startTour, 500);
   }catch(e){
     $('lead').textContent = 'Посилання не працює. Напишіть мені в Telegram @JullieFed — надішлю правильне.';
   }
@@ -369,6 +395,53 @@ $('fSave').onclick = async () => {
   }catch(e){ $('fErr').textContent = 'Не вдалося зберегти. Спробуйте ще раз або напишіть мені в Telegram.'; }
   btn.disabled = false; btn.textContent = 'Зберегти';
 };
+
+/* ---------- онбординг ---------- */
+const TOUR_KEY = 'mfb-tour-off';
+const STEPS = [
+  {sel:null, t:'Вітаю! 👋', p:'Це ваша сторінка замовлень. За 30 секунд покажу, що тут де.'},
+  {sel:'#sum', t:'Скільки й за що', p:'«Разом» — вартість усіх речей. «Оплачено» — що ви вже переказали. «До сплати» — скільки лишилось.'},
+  {sel:'#tabs', t:'Вкладки', p:'Фільтр за статусом: нові запити, що їде до мене, що вже в мене й готове до відправки, що відправлено вам. Гортайте вбік — там ще 🔥 «В першу чергу», ♡ «На потім» і «Не оплачено».'},
+  {sel:'.card .badges', t:'Два бейджі на картці', p:'Перший — де зараз річ: «Новий запит», «Замовлено · їде до мене», «У мене · готово до відправки», «Відправлено». Другий — чи оплачено.'},
+  {sel:'.card .pri', t:'🔥 чи ♡', p:'«В першу чергу» — купую, щойно зможу. «На потім» — список бажань: не купую і не рахую в суму, поки не перемкнете.'},
+  {sel:'.card .act', t:'Видалити чи скасувати', p:'Новий запит можна просто видалити. Якщо річ уже замовлена — «Скасувати» надішле мені прохання, і я перевірю, чи це ще можливо.'},
+  {sel:'#fab', t:'Додати нову річ', p:'Вставте посилання з Vinted і ціну — одразу побачите орієнтовну ціну в гривнях. Можна додати фото й коментар. Я перевірю й підтверджу ціну.'},
+  {sel:'#helpBtn', t:'Якщо забудете', p:'Ця кнопка «?» знову покаже підказки. Питання — пишіть мені в Telegram @JullieFed.'}
+];
+let steps = [], si = 0;
+function tourOff(){ try{ return localStorage.getItem(TOUR_KEY)==='1'; }catch{ return false; } }
+function startTour(){
+  steps = STEPS.filter(s => !s.sel || document.querySelector(s.sel));
+  si = 0; $('tour').classList.add('on'); showStep();
+}
+function endTour(never){
+  $('tour').classList.remove('on');
+  if(never){ try{ localStorage.setItem(TOUR_KEY,'1'); }catch{} toast('Добре, більше не показуватиму. Кнопка «?» — якщо знадобиться.'); }
+}
+function showStep(){
+  const st = steps[si], el = st.sel && document.querySelector(st.sel), spot = $('spot'), tip = $('tip');
+  $('tipT').textContent = st.t; $('tipP').textContent = st.p;
+  $('tipDots').innerHTML = steps.map((_,k)=>`<i class="${k===si?'on':''}"></i>`).join('');
+  $('tBack').style.visibility = si ? 'visible' : 'hidden';
+  $('tNext').textContent = si===steps.length-1 ? 'Зрозуміло ✓' : 'Далі';
+  const place = () => {
+    if(!el){ spot.style.cssText='left:50%;top:40%;width:0;height:0'; tip.style.top='30vh'; return; }
+    const r = el.getBoundingClientRect(), pad = 6;
+    spot.style.cssText = `left:${r.left-pad}px;top:${r.top-pad}px;width:${r.width+pad*2}px;height:${r.height+pad*2}px`;
+    const th = tip.offsetHeight, vh = innerHeight;
+    tip.style.top = (r.bottom + 14 + th < vh ? r.bottom + 14 : Math.max(10, r.top - th - 14)) + 'px';
+  };
+  if(el && el.id!=='fab' && el.id!=='helpBtn'){ el.scrollIntoView({block:'center', behavior:'instant'}); }
+  requestAnimationFrame(place);
+  $('tNext').focus();
+}
+$('tNext').onclick = () => { if(si < steps.length-1){ si++; showStep(); } else endTour(false); };
+$('tBack').onclick = () => { if(si){ si--; showStep(); } };
+$('tNever').onclick = () => endTour(true);
+$('tourShade').onclick = () => {};
+$('helpBtn').onclick = startTour;
+addEventListener('resize', () => { if($('tour').classList.contains('on')) showStep(); });
+document.addEventListener('keydown', e => { if(e.key==='Escape' && $('tour').classList.contains('on')) endTour(false); });
 
 load();
 </script>
