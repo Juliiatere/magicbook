@@ -233,6 +233,7 @@ async function load(){
       items = d.items; $('hello').textContent = `${d.name}, ваші замовлення`; $('sub').textContent = 'мої замовлення';
       $('lead').textContent = 'Тут видно все, що ви попросили знайти: що вже замовлено, що в мене, що відправлено, і що оплачено.';
       $('how').hidden = false; $('helpBtn').hidden = false;
+      try{ localStorage.setItem('mfb-my', '/my.html?k=' + encodeURIComponent(TOKEN)); localStorage.setItem('mfb-my-name', d.name); }catch{}
     }
     $('fab').hidden = false; render();
     if(!ADMIN && !tourOff()) setTimeout(startTour, 500);
