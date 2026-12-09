@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мої замовлення — Magic from Britain</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#5D1E33">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sky:#B7D1EA;--sky2:#E4EDF7;--wine:#5D1E33;--plum:#351E28;--ink:#24151C;--mute:#54434B;--chip:#EAF1F9;--ok:#2F6B4F;--okbg:#DDF0E5;--warn:#8A4B12;--warnbg:#FBE9D6;--r:24px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--sky2);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(180deg,#EEF3FA,#DCE7F3)}
+.bg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.75}
+.bg i:nth-child(1){width:340px;height:340px;background:var(--sky);top:-90px;left:-110px}
+.bg i:nth-child(2){width:300px;height:300px;background:#8E3B55;top:30%;right:-170px;opacity:.35}
+.bg i:nth-child(3){width:360px;height:360px;background:#9EC0E2;bottom:-120px;left:-80px}
+.glass{background:rgba(255,255,255,.58);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);border:1px solid rgba(255,255,255,.75)}
+.wrap{max-width:480px;margin:0 auto;padding:0 14px 110px}
+header{position:sticky;top:0;z-index:20;padding:10px 14px}
+.bar{max-width:452px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:22px;box-shadow:0 8px 30px rgba(53,30,40,.08)}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;flex:1}
+.seal{width:40px;height:40px;flex:none}
+.logo b{display:block;font:700 20px/1 "Cormorant Garamond",Georgia,serif;color:var(--plum);-webkit-text-stroke:.4px var(--plum);white-space:nowrap}
+.logo small{display:block;font-size:12px;color:var(--mute);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+h1{margin:14px 4px 4px;font:700 34px/1.05 "Cormorant Garamond",Georgia,serif;color:var(--plum)}
+.lead{margin:0 4px 14px;color:var(--mute);font-size:14px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px;border-radius:var(--r)}
+.sum div{padding:10px 8px;border-radius:16px;background:rgba(255,255,255,.75);text-align:center}
+.sum small{display:block;font-size:11.5px;color:var(--mute);line-height:1.2}
+.sum b{display:block;margin-top:4px;font-size:18px;color:var(--plum);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sum .due b{color:var(--wine)}
+.sumnote{grid-column:1/-1;margin:2px 4px 0;font-size:12px;color:var(--mute);text-align:center}
+.tabs{position:sticky;top:76px;z-index:10;display:flex;gap:8px;overflow-x:auto;padding:12px 2px;margin:4px -2px 0;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;padding:8px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-size:14px;font-weight:600;color:var(--plum);white-space:nowrap}
+.chip span{opacity:.65;font-weight:700;margin-left:4px}
+.chip[aria-pressed=true]{background:var(--wine);color:#fff;border-color:var(--wine)}
+.chip[aria-pressed=true] span{opacity:.85}
+.list{display:grid;gap:12px}
+.card{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:12px;border-radius:var(--r);background:#fff;box-shadow:0 6px 24px rgba(53,30,40,.07)}
+.ph{width:96px;height:118px;border-radius:16px;overflow:hidden;background:var(--chip);display:grid;place-items:center}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph svg{width:46px;height:46px;opacity:.55}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.b{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:700;line-height:1.4;white-space:nowrap}
+.b.st-new{background:#EAF1F9;color:#2B4A6B}
+.b.st-ordered{background:#F3E4EA;color:var(--wine)}
+.b.st-received{background:#E9E1F5;color:#4B3375}
+.b.st-shipped{background:var(--plum);color:#fff}
+.b.st-cancelled{background:#EEE;color:#666}
+.b.paid{background:var(--okbg);color:var(--ok)}
+.b.unpaid{background:var(--warnbg);color:var(--warn)}
+.card h3{margin:0;font-size:15.5px;line-height:1.3;font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+.price{margin-top:6px;font-size:19px;font-weight:700;color:var(--wine);font-variant-numeric:tabular-nums}
+.price small{display:block;font-size:12px;font-weight:500;color:var(--mute)}
+.meta{margin-top:6px;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.meta a{color:var(--wine);font-weight:600}
+.cmt{margin-top:6px;padding:6px 10px;border-radius:12px;background:#F6F1F3;font-size:13px;color:var(--plum);white-space:pre-wrap;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.del{border:0;background:none;color:var(--mute);font-size:13px;text-decoration:underline;padding:4px 0}
+.empty{padding:28px 18px;border-radius:var(--r);text-align:center;color:var(--mute)}
+.fab{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:30;min-height:54px;padding:0 26px;border:0;border-radius:18px;background:var(--wine);color:#fff;font-weight:700;font-size:16px;box-shadow:0 10px 30px rgba(93,30,51,.35);white-space:nowrap}
+.sheet-bg{position:fixed;inset:0;z-index:40;background:rgba(36,21,28,.45);display:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-width:480px;margin:0 auto;max-height:92vh;overflow:auto;padding:18px 16px 24px;border-radius:26px 26px 0 0;background:#fff;transform:translateY(105%);visibility:hidden;transition:transform .25s,visibility .25s}
+.open .sheet-bg{display:block}.open .sheet{transform:none;visibility:visible}
+.sheet h2{margin:0 0 4px;font:700 28px/1.1 "Cormorant Garamond",Georgia,serif;color:var(--plum)}
+.x{float:right;width:40px;height:40px;border:0;border-radius:12px;background:var(--plum);color:#fff;font-size:18px}
+label{display:block;margin-top:12px;font-size:13.5px;font-weight:600;color:var(--plum)}
+label small{font-weight:500;color:var(--mute)}
+input[type=text],input[type=url],input[type=number],textarea,select{width:100%;margin-top:5px;padding:12px;border-radius:14px;border:1px solid #D9CBD1;background:#FBF8F9;font-size:16px}
+textarea{min-height:76px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--wine);outline-offset:1px}
+.est{margin-top:12px;padding:12px;border-radius:16px;border:1.5px dashed #C9A54A;background:#FFFBF0;font-size:13.5px;color:var(--plum)}
+.est b{font-size:20px;color:var(--wine)}
+.btn{width:100%;min-height:52px;margin-top:14px;border:0;border-radius:16px;background:var(--wine);color:#fff;font-weight:700;font-size:16px}
+.btn[disabled]{opacity:.6}
+.hint{font-size:12.5px;color:var(--mute);margin-top:6px}
+.err{color:#A0262B;font-size:13.5px;margin-top:8px}
+.toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:60;padding:10px 16px;border-radius:14px;background:var(--plum);color:#fff;font-size:14px;display:none}
+.how{margin-top:18px;padding:14px 16px;border-radius:var(--r);font-size:13.5px;color:var(--plum)}
+.how h2{margin:0 0 6px;font:700 22px/1.1 "Cormorant Garamond",Georgia,serif}
+.how ol{margin:0;padding-left:18px}
+/* адмін */
+.adm{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:10px;border-top:1px dashed #E3D6DB}
+.adm label{margin-top:0;font-size:12px}
+.adm input,.adm select{padding:9px;font-size:15px;margin-top:3px}
+.adm .full{grid-column:1/-1}
+.adm .tg{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin-top:18px}
+.adm .tg input{width:22px;height:22px;accent-color:var(--ok)}
+.profit{grid-column:1/-1;font-size:13px;color:var(--ok);font-weight:700}
+.save{grid-column:1/-1;min-height:42px;border:0;border-radius:12px;background:var(--plum);color:#fff;font-weight:700}
+.linkbox{margin-top:10px;padding:12px;border-radius:16px;font-size:13px;overflow-wrap:anywhere}
+.linkbox button{margin-top:6px;min-height:36px;padding:0 14px;border:0;border-radius:10px;background:var(--wine);color:#fff;font-weight:700}
+</style>
+</head>
+<body>
+<div class="bg"><i></i><i></i><i></i></div>
+<header><div class="bar glass">
+  <a class="logo" href="/" aria-label="Magic from Britain — на головну">
+    <span class="seal" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#5D1E33" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="20" stroke-width="1.6"/><circle cx="24" cy="24" r="13" stroke-width="1.4"/><circle cx="24" cy="24" r="10.6" stroke-width=".8" stroke-dasharray="1.2 1.8" opacity=".7"/><path stroke-width="1.6" d="M26.4 15.2 19 25.2h5l-1.8 8 7.9-10.6h-5z"/></svg></span>
+    <span><b>Magic from Britain 🇬🇧</b><small id="sub">мої замовлення</small></span>
+  </a>
+</div></header>
+
+<main class="wrap" id="app">
+  <h1 id="hello">Мої замовлення</h1>
+  <p class="lead" id="lead">Завантажую…</p>
+  <section class="sum glass" id="sum" hidden></section>
+  <div id="admbox"></div>
+  <nav class="tabs" id="tabs" aria-label="Фільтр замовлень"></nav>
+  <section class="list" id="list" aria-live="polite"></section>
+  <section class="how glass" id="how" hidden>
+    <h2>Як це працює</h2>
+    <ol>
+      <li>Знайшли річ на Vinted — натисніть «Додати річ», вставте посилання й ціну з оголошення.</li>
+      <li>Одразу побачите орієнтовну ціну в гривнях. Я перевірю оголошення й підтверджу остаточну ціну.</li>
+      <li>Після оплати замовляю на Vinted, отримую в Британії й відправляю вам в Україну.</li>
+    </ol>
+  </section>
+</main>
+
+<button class="fab" id="fab" hidden>＋ Додати річ</button>
+
+<div id="sheetWrap">
+  <div class="sheet-bg" id="sheetBg"></div>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="fTitle">
+    <button class="x" id="fClose" aria-label="Закрити">✕</button>
+    <h2 id="fTitle">Додати річ</h2>
+    <p class="hint">Вставте посилання з Vinted або додайте фото, якщо посилання немає.</p>
+    <label id="fClientL" hidden>Покупець<select id="fClient"></select></label>
+    <label>Посилання на оголошення<input type="url" id="fUrl" inputmode="url" placeholder="https://www.vinted.co.uk/items/…" autocomplete="off"></label>
+    <label>Назва <small>(необов'язково)</small><input type="text" id="fName" maxlength="200" placeholder="Напр., The Case of Fantastic Beasts"></label>
+    <label>Ціна в оголошенні, £ <small>(як написано на Vinted, без «incl. fee»)</small><input type="number" id="fPrice" inputmode="decimal" min="0" max="1000" step="0.01" placeholder="5.00"></label>
+    <div class="est" id="fEst">Впишіть ціну — і тут з'явиться орієнтовна вартість у гривнях.</div>
+    <label>Коментар <small>(видання, стан, побажання)</small><textarea id="fCmt" maxlength="1000" placeholder="Напр., тільки якщо є суперобкладинка"></textarea></label>
+    <label>Фото <small>(необов'язково)</small><input type="file" id="fPhoto" accept="image/*"></label>
+    <div class="err" id="fErr" role="alert"></div>
+    <button class="btn" id="fSave">Зберегти</button>
+  </section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const SB = 'https://ntvzgnzgiqbodirlaame.supabase.co';
+const KEY = 'sb_publishable_30GwBZr6CeumFTCm9P4jqg_m_2VXErP';
+const qs = new URLSearchParams(location.search);
+const TOKEN = qs.get('k') || '';
+const ADMIN = qs.get('admin') || '';
+const RATE = 60;
+
+const ST = {new:'Новий запит', ordered:'Замовлено', received:'У мене в Британії', shipped:'Відправлено в Україну', cancelled:'Скасовано'};
+const TABS = [['all','Усі'],['new','Нові запити'],['ordered','Замовлено'],['received','У мене в Британії'],['shipped','Відправлено'],['unpaid','Не оплачено'],['cancelled','Скасовано']];
+let items = [], clients = [], tab = 'all', clientFilter = 'all';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => (Math.round(n)).toLocaleString('uk-UA').replace(/ /g,' ') + ' ₴';
+const safeUrl = u => /^https?:\/\//i.test(u||'') ? u : '';
+function roundPrice(v){const b=Math.floor(v/100)*100; return v<=b+50?b+50:v<=b+90?b+90:b+150;}
+const estimate = p => roundPrice((p + 0.70 + p*0.05 + 3) * RATE + 40 + 200);
+const priceOf = i => i.final_uah ?? i.est_uah ?? null;
+
+async function rpc(fn, body){
+  const r = await fetch(`${SB}/rest/v1/rpc/${fn}`, {method:'POST', headers:{apikey:KEY, 'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  const t = await r.text(); if(!r.ok) throw new Error(t); return t ? JSON.parse(t) : null;
+}
+function toast(m){const t=$('toast'); t.textContent=m; t.style.display='block'; clearTimeout(toast.h); toast.h=setTimeout(()=>t.style.display='none',2600);}
+
+async function load(){
+  try{
+    if(ADMIN){
+      const d = await rpc('admin_list', {p_key:ADMIN});
+      clients = d.clients; items = d.items;
+      $('hello').textContent = 'Замовлення покупців'; $('sub').textContent = 'кабінет Юлії';
+      $('lead').textContent = 'Тут ви ставите остаточну ціну, статус і оплату. Покупець бачить зміни одразу.';
+    } else {
+      if(!TOKEN) throw new Error('no token');
+      const d = await rpc('client_get', {p_token:TOKEN});
+      if(!d) throw new Error('bad token');
+      items = d.items; $('hello').textContent = `${d.name}, ваші замовлення`; $('sub').textContent = 'мої замовлення';
+      $('lead').textContent = 'Тут видно все, що ви попросили знайти: що вже замовлено, що в мене, що відправлено, і що оплачено.';
+      $('how').hidden = false;
+    }
+    $('fab').hidden = false; render();
+  }catch(e){
+    $('lead').textContent = 'Посилання не працює. Напишіть мені в Telegram @JullieFed — надішлю правильне.';
+  }
+}
+
+function visible(){
+  return items.filter(i => (clientFilter==='all' || i.client_id===clientFilter));
+}
+function render(){
+  const all = visible();
+  const live = all.filter(i => i.status!=='cancelled');
+  const total = live.reduce((s,i)=>s+(priceOf(i)||0),0);
+  const paid = live.filter(i=>i.paid).reduce((s,i)=>s+(priceOf(i)||0),0);
+  const noPrice = live.filter(i=>priceOf(i)==null).length;
+  const estOnly = live.filter(i=>i.final_uah==null && i.est_uah!=null).length;
+  let note = [];
+  if(estOnly) note.push(`${estOnly} шт. з орієнтовною ціною`);
+  if(noPrice) note.push(`${noPrice} шт. чекають на ціну`);
+  $('sum').hidden = false;
+  $('sum').innerHTML = `<div><small>Разом</small><b>${money(total)}</b></div><div><small>Оплачено</small><b>${money(paid)}</b></div><div class="due"><small>До сплати</small><b>${money(total-paid)}</b></div>${note.length?`<p class="sumnote">${esc(note.join(' · '))}</p>`:''}`;
+
+  if(ADMIN) renderAdminBox();
+  const cnt = k => k==='all'?all.length : k==='unpaid'?live.filter(i=>!i.paid).length : all.filter(i=>i.status===k).length;
+  $('tabs').innerHTML = TABS.filter(([k])=>k!=='cancelled'||cnt(k)).map(([k,l])=>`<button class="chip" data-t="${k}" aria-pressed="${tab===k}">${l}<span>${cnt(k)}</span></button>`).join('');
+  const shown = all.filter(i => tab==='all' ? true : tab==='unpaid' ? (!i.paid && i.status!=='cancelled') : i.status===tab);
+  $('list').innerHTML = shown.length ? shown.map(card).join('') : `<div class="empty glass">${tab==='all'?'Поки нічого немає. Натисніть «Додати річ» унизу.':'У цьому розділі поки порожньо.'}</div>`;
+}
+
+const SEAL = '<svg viewBox="0 0 48 48" fill="none" stroke="#5D1E33" stroke-width="1.6"><circle cx="24" cy="24" r="20"/><path d="M26.4 15.2 19 25.2h5l-1.8 8 7.9-10.6h-5z"/></svg>';
+function card(i){
+  const url = safeUrl(i.url), photo = safeUrl(i.photo);
+  const title = i.title || (url ? 'Річ з Vinted' : 'Річ за фото');
+  const p = i.final_uah!=null ? `${money(i.final_uah)}` : i.est_uah!=null ? `≈ ${money(i.est_uah)}<small>орієнтовно, остаточну ціну підтверджу</small>` : `<small style="font-size:14px">Ціну уточнюю</small>`;
+  const vp = i.vinted_price!=null ? ` · на Vinted £${Number(i.vinted_price).toFixed(2)}` : '';
+  const cl = ADMIN ? (clients.find(c=>c.id===i.client_id)||{}).name : '';
+  return `<article class="card">
+    <div class="ph">${photo?`<img src="${esc(photo)}" alt="" loading="lazy">`:SEAL}</div>
+    <div>
+      <div class="badges"><span class="b st-${esc(i.status)}">${esc(ST[i.status])}</span>${i.status!=='cancelled'?(i.paid?'<span class="b paid">✓ Оплачено</span>':'<span class="b unpaid">Не оплачено</span>'):''}</div>
+      <h3>${esc(title)}</h3>
+      <div class="price">${p}</div>
+      <div class="meta">${cl?`👤 ${esc(cl)}${url||vp?' · ':''}`:''}${url?`<a href="${esc(url)}" target="_blank" rel="noopener">Оголошення ↗</a>`:''}${esc(vp)}</div>
+      ${i.comment?`<div class="cmt">${esc(i.comment)}</div>`:''}
+      ${!ADMIN && i.status==='new' && !i.paid ? `<div class="row"><button class="del" data-del="${i.id}">Прибрати запит</button></div>`:''}
+    </div>
+    ${ADMIN?adminEditor(i):''}
+  </article>`;
+}
+
+/* ---------- адмін ---------- */
+function adminEditor(i){
+  const price = priceOf(i), cost = i.cost_gbp!=null ? i.cost_gbp*RATE + 40 : null;
+  const profit = price!=null && cost!=null ? `Заробіток ≈ ${money(price-cost)} (витрати ≈ ${money(cost)} з доставкою)` : 'Впишіть «Я заплатила, £», щоб побачити заробіток';
+  return `<div class="adm" data-id="${i.id}">
+    <label class="full">Назва<input type="text" data-f="title" value="${esc(i.title||'')}"></label>
+    <label>Статус<select data-f="status">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===i.status?'selected':''}>${v}</option>`).join('')}</select></label>
+    <label class="tg"><input type="checkbox" data-f="paid" ${i.paid?'checked':''}> Оплачено</label>
+    <label>Ціна для покупця, ₴<input type="number" inputmode="numeric" data-f="final_uah" value="${i.final_uah??''}" placeholder="${i.est_uah??''}"></label>
+    <label>Я заплатила, £<input type="number" inputmode="decimal" step="0.01" data-f="cost_gbp" value="${i.cost_gbp??''}"></label>
+    <label class="full">Нотатка для себе<input type="text" data-f="admin_note" value="${esc(i.admin_note||'')}"></label>
+    <div class="profit">${esc(profit)}</div>
+    <button class="save" data-save="${i.id}">Зберегти зміни</button>
+  </div>`;
+}
+function renderAdminBox(){
+  const link = c => `${location.origin}/my.html?k=${c.token}`;
+  $('admbox').innerHTML = `<div class="tabs" style="position:static;padding-top:14px">${[['all','Усі покупці'],...clients.map(c=>[c.id,c.name])].map(([id,n])=>`<button class="chip" data-c="${id}" aria-pressed="${clientFilter===id}">${esc(n)}</button>`).join('')}<button class="chip" id="addClient">＋ Покупець</button></div>
+  ${clients.filter(c=>clientFilter===c.id).map(c=>`<div class="linkbox glass">Посилання для ${esc(c.name)}:<br><b>${esc(link(c))}</b><br><button data-copy="${esc(link(c))}">Скопіювати посилання</button></div>`).join('')}`;
+}
+
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-t]'); if(t){tab=t.dataset.t; render(); return;}
+  const c = e.target.closest('[data-c]'); if(c){clientFilter=c.dataset.c; render(); return;}
+  const cp = e.target.closest('[data-copy]'); if(cp){try{await navigator.clipboard.writeText(cp.dataset.copy);toast('Посилання скопійовано');}catch{prompt('Скопіюйте посилання:',cp.dataset.copy);} return;}
+  if(e.target.id==='addClient'){
+    const n = prompt("Ім'я покупця:"); if(!n) return;
+    try{const r = await rpc('admin_add_client',{p_key:ADMIN,p_name:n.trim()}); clients.push(r); clientFilter=r.id; render(); toast('Покупця додано');}catch{toast('Не вдалося додати');}
+    return;
+  }
+  const d = e.target.closest('[data-del]'); if(d){
+    if(!confirm('Прибрати цей запит?')) return;
+    try{await rpc('client_delete',{p_token:TOKEN,p_id:d.dataset.del}); items=items.filter(i=>i.id!==d.dataset.del); render(); toast('Запит прибрано');}catch{toast('Не вдалося прибрати');}
+    return;
+  }
+  const s = e.target.closest('[data-save]'); if(s){
+    const box = s.closest('.adm'), p = {};
+    box.querySelectorAll('[data-f]').forEach(el => p[el.dataset.f] = el.type==='checkbox' ? el.checked : el.value);
+    s.disabled = true;
+    try{const r = await rpc('admin_update',{p_key:ADMIN,p_id:s.dataset.save,p}); items = items.map(i=>i.id===r.id?r:i); render(); toast('Збережено ✓');}
+    catch{toast('Не вдалося зберегти'); s.disabled=false;}
+  }
+});
+
+/* ---------- форма ---------- */
+const wrapEl = $('sheetWrap');
+function openSheet(){
+  if(ADMIN){ $('fClientL').hidden=false; $('fClient').innerHTML = clients.map(c=>`<option value="${esc(c.token)}" ${c.id===clientFilter?'selected':''}>${esc(c.name)}</option>`).join(''); }
+  wrapEl.classList.add('open'); setTimeout(()=>$('fUrl').focus(),200);
+}
+function closeSheet(){ wrapEl.classList.remove('open'); }
+$('fab').onclick = openSheet; $('fClose').onclick = closeSheet; $('sheetBg').onclick = closeSheet;
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeSheet(); });
+$('fPrice').addEventListener('input', () => {
+  const p = parseFloat($('fPrice').value);
+  $('fEst').innerHTML = p>=0 && p<1000 ? `Орієнтовно для вас: <b>${money(estimate(p))}</b><div class="hint">Вже з комісією Vinted, доставкою до мене й доставкою в Україну. Остаточну ціну підтверджу після перевірки оголошення.</div>` : "Впишіть ціну — і тут з'явиться орієнтовна вартість у гривнях.";
+});
+
+async function shrink(file){
+  try{
+    const bmp = await createImageBitmap(file); const s = Math.min(1, 1200/Math.max(bmp.width,bmp.height));
+    const c = document.createElement('canvas'); c.width=Math.round(bmp.width*s); c.height=Math.round(bmp.height*s);
+    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(r,'image/jpeg',.8));
+  }catch{ return file; }
+}
+async function upload(file){
+  const blob = await shrink(file);
+  const name = `u/${crypto.randomUUID()}.jpg`;
+  const r = await fetch(`${SB}/storage/v1/object/photos/${name}`, {method:'POST', headers:{apikey:KEY, Authorization:`Bearer ${KEY}`, 'Content-Type':blob.type||'image/jpeg'}, body:blob});
+  if(!r.ok) throw new Error(await r.text());
+  return `${SB}/storage/v1/object/public/photos/${name}`;
+}
+$('fSave').onclick = async () => {
+  const url = $('fUrl').value.trim(), f = $('fPhoto').files[0], price = $('fPrice').value;
+  $('fErr').textContent = '';
+  if(!url && !f){ $('fErr').textContent = 'Додайте посилання або фото.'; return; }
+  if(url && !safeUrl(url)){ $('fErr').textContent = 'Посилання має починатися з https://'; return; }
+  const btn = $('fSave'); btn.disabled = true; btn.textContent = 'Зберігаю…';
+  try{
+    const photo = f ? await upload(f) : null;
+    const tok = ADMIN ? $('fClient').value : TOKEN;
+    const r = await rpc('client_add', {p_token:tok, p_url:url||null, p_price:price===''?null:Number(price), p_comment:$('fCmt').value.trim()||null, p_photo:photo, p_title:$('fName').value.trim()||null});
+    if(ADMIN){ await load(); } else { items.unshift(r); }
+    ['fUrl','fName','fPrice','fCmt','fPhoto'].forEach(id=>$(id).value=''); $('fPrice').dispatchEvent(new Event('input'));
+    closeSheet(); tab='all'; render(); toast('Додано ✓ Я перевірю й підтверджу ціну');
+  }catch(e){ $('fErr').textContent = 'Не вдалося зберегти. Спробуйте ще раз або напишіть мені в Telegram.'; }
+  btn.disabled = false; btn.textContent = 'Зберегти';
+};
+
+load();
+</script>
+</body>
+</html>
