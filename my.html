@@ -61,6 +61,16 @@ h1{margin:14px 4px 4px;font:700 34px/1.05 "Cormorant Garamond",Georgia,serif;col
 .b.st-cancelled{background:#EEE;color:#666}
 .b.paid{background:var(--okbg);color:var(--ok)}
 .b.unpaid{background:var(--warnbg);color:var(--warn)}
+.b.cancel{background:#FBE3E4;color:#A0262B}
+.pri{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 12px;border-radius:99px;border:1.5px solid #E3D6DB;background:#fff;font-size:13px;font-weight:700;color:var(--plum)}
+.pri.asap{border-color:var(--wine);background:#F8ECF0;color:var(--wine)}
+.pri.later{border-color:#C9B8C0;color:var(--mute)}
+.act{border:0;background:none;color:var(--mute);font-size:13px;text-decoration:underline;padding:6px 0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.seg label{margin:0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:14px;border:1.5px solid #E3D6DB;font-size:14px;cursor:pointer}
+.seg input{position:absolute;opacity:0}
+.seg label:has(input:checked){border-color:var(--wine);background:#F8ECF0;color:var(--wine)}
+.seg label:focus-within{outline:2px solid var(--wine)}
 .card h3{margin:0;font-size:15.5px;line-height:1.3;font-weight:700;color:var(--ink);overflow-wrap:anywhere}
 .price{margin-top:6px;font-size:19px;font-weight:700;color:var(--wine);font-variant-numeric:tabular-nums}
 .price small{display:block;font-size:12px;font-weight:500;color:var(--mute)}
@@ -126,6 +136,8 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--wine);outline-of
       <li>Знайшли річ на Vinted — натисніть «Додати річ», вставте посилання й ціну з оголошення.</li>
       <li>Одразу побачите орієнтовну ціну в гривнях. Я перевірю оголошення й підтверджу остаточну ціну.</li>
       <li>Після оплати замовляю на Vinted, отримую в Британії й відправляю вам в Україну.</li>
+      <li>🔥 «В першу чергу» — замовляю, щойно зможу. ♡ «На потім» — список бажань, я не купую, поки не перенесете в «В першу чергу». Сума «На потім» не входить у «До сплати».</li>
+      <li>Новий запит можна видалити. Якщо річ уже замовлена — натисніть «Скасувати», і я перевірю, чи це ще можливо.</li>
     </ol>
   </section>
 </main>
@@ -143,6 +155,11 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--wine);outline-of
     <label>Назва <small>(необов'язково)</small><input type="text" id="fName" maxlength="200" placeholder="Напр., The Case of Fantastic Beasts"></label>
     <label>Ціна в оголошенні, £ <small>(як написано на Vinted, без «incl. fee»)</small><input type="number" id="fPrice" inputmode="decimal" min="0" max="1000" step="0.01" placeholder="5.00"></label>
     <div class="est" id="fEst">Впишіть ціну — і тут з'явиться орієнтовна вартість у гривнях.</div>
+    <div style="margin-top:12px;font-size:13.5px;font-weight:600;color:var(--plum)">Коли замовляти?</div>
+    <div class="seg" role="radiogroup" aria-label="Коли замовляти">
+      <label><input type="radio" name="fPri" value="asap" checked>🔥 В першу чергу</label>
+      <label><input type="radio" name="fPri" value="later">♡ На потім</label>
+    </div>
     <label>Коментар <small>(видання, стан, побажання)</small><textarea id="fCmt" maxlength="1000" placeholder="Напр., тільки якщо є суперобкладинка"></textarea></label>
     <label>Фото <small>(необов'язково)</small><input type="file" id="fPhoto" accept="image/*"></label>
     <div class="err" id="fErr" role="alert"></div>
@@ -160,7 +177,7 @@ const ADMIN = qs.get('admin') || '';
 const RATE = 60;
 
 const ST = {new:'Новий запит', ordered:'Замовлено', received:'У мене в Британії', shipped:'Відправлено в Україну', cancelled:'Скасовано'};
-const TABS = [['all','Усі'],['new','Нові запити'],['ordered','Замовлено'],['received','У мене в Британії'],['shipped','Відправлено'],['unpaid','Не оплачено'],['cancelled','Скасовано']];
+const TABS = [['all','Усі'],['asap','🔥 В першу чергу'],['later','♡ На потім'],['new','Нові запити'],['ordered','Замовлено'],['received','У мене в Британії'],['shipped','Відправлено'],['unpaid','Не оплачено'],['cancelled','Скасовано']];
 let items = [], clients = [], tab = 'all', clientFilter = 'all';
 
 const $ = id => document.getElementById(id);
@@ -203,7 +220,9 @@ function visible(){
 }
 function render(){
   const all = visible();
-  const live = all.filter(i => i.status!=='cancelled');
+  const isWish = i => i.priority==='later' && i.status==='new';
+  const live = all.filter(i => i.status!=='cancelled' && !isWish(i));
+  const wish = all.filter(isWish);
   const total = live.reduce((s,i)=>s+(priceOf(i)||0),0);
   const paid = live.filter(i=>i.paid).reduce((s,i)=>s+(priceOf(i)||0),0);
   const noPrice = live.filter(i=>priceOf(i)==null).length;
@@ -211,13 +230,15 @@ function render(){
   let note = [];
   if(estOnly) note.push(`${estOnly} шт. з орієнтовною ціною`);
   if(noPrice) note.push(`${noPrice} шт. чекають на ціну`);
+  if(wish.length) note.push(`♡ на потім: ${wish.length} шт. ≈ ${money(wish.reduce((s,i)=>s+(priceOf(i)||0),0))} — не входить у суму`);
   $('sum').hidden = false;
   $('sum').innerHTML = `<div><small>Разом</small><b>${money(total)}</b></div><div><small>Оплачено</small><b>${money(paid)}</b></div><div class="due"><small>До сплати</small><b>${money(total-paid)}</b></div>${note.length?`<p class="sumnote">${esc(note.join(' · '))}</p>`:''}`;
 
   if(ADMIN) renderAdminBox();
-  const cnt = k => k==='all'?all.length : k==='unpaid'?live.filter(i=>!i.paid).length : all.filter(i=>i.status===k).length;
+  const inTab = (i,k) => k==='all' ? true : k==='unpaid' ? (!i.paid && i.status!=='cancelled') : k==='asap'||k==='later' ? (i.priority===k && !['shipped','cancelled'].includes(i.status)) : i.status===k;
+  const cnt = k => all.filter(i=>inTab(i,k)).length;
   $('tabs').innerHTML = TABS.filter(([k])=>k!=='cancelled'||cnt(k)).map(([k,l])=>`<button class="chip" data-t="${k}" aria-pressed="${tab===k}">${l}<span>${cnt(k)}</span></button>`).join('');
-  const shown = all.filter(i => tab==='all' ? true : tab==='unpaid' ? (!i.paid && i.status!=='cancelled') : i.status===tab);
+  const shown = all.filter(i => inTab(i,tab));
   $('list').innerHTML = shown.length ? shown.map(card).join('') : `<div class="empty glass">${tab==='all'?'Поки нічого немає. Натисніть «Додати річ» унизу.':'У цьому розділі поки порожньо.'}</div>`;
 }
 
@@ -231,12 +252,17 @@ function card(i){
   return `<article class="card">
     <div class="ph">${photo?`<img src="${esc(photo)}" alt="" loading="lazy">`:SEAL}</div>
     <div>
-      <div class="badges"><span class="b st-${esc(i.status)}">${esc(ST[i.status])}</span>${i.status!=='cancelled'?(i.paid?'<span class="b paid">✓ Оплачено</span>':'<span class="b unpaid">Не оплачено</span>'):''}</div>
+      <div class="badges"><span class="b st-${esc(i.status)}">${esc(ST[i.status])}</span>${i.status!=='cancelled'?(i.paid?'<span class="b paid">✓ Оплачено</span>':'<span class="b unpaid">Не оплачено</span>'):''}${i.cancel_req?'<span class="b cancel">Просить скасувати</span>':''}</div>
       <h3>${esc(title)}</h3>
       <div class="price">${p}</div>
       <div class="meta">${cl?`👤 ${esc(cl)}${url||vp?' · ':''}`:''}${url?`<a href="${esc(url)}" target="_blank" rel="noopener">Оголошення ↗</a>`:''}${esc(vp)}</div>
       ${i.comment?`<div class="cmt">${esc(i.comment)}</div>`:''}
-      ${!ADMIN && i.status==='new' && !i.paid ? `<div class="row"><button class="del" data-del="${i.id}">Прибрати запит</button></div>`:''}
+      ${!ADMIN && !['shipped','cancelled'].includes(i.status) ? `<div class="row">
+        <button class="pri ${i.priority}" data-pri="${i.id}" aria-label="Змінити пріоритет">${i.priority==='later'?'♡ На потім':'🔥 В першу чергу'}</button>
+        ${i.status==='new' && !i.paid ? `<button class="act" data-cancel="${i.id}" data-mode="del">Видалити</button>`
+          : i.cancel_req ? `<button class="act" data-cancel="${i.id}" data-mode="undo">Не скасовувати</button>`
+          : `<button class="act" data-cancel="${i.id}" data-mode="req">Скасувати</button>`}
+      </div>`:''}
     </div>
     ${ADMIN?adminEditor(i):''}
   </article>`;
@@ -250,6 +276,8 @@ function adminEditor(i){
     <label class="full">Назва<input type="text" data-f="title" value="${esc(i.title||'')}"></label>
     <label>Статус<select data-f="status">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===i.status?'selected':''}>${v}</option>`).join('')}</select></label>
     <label class="tg"><input type="checkbox" data-f="paid" ${i.paid?'checked':''}> Оплачено</label>
+    <label>Пріоритет<select data-f="priority"><option value="asap" ${i.priority!=='later'?'selected':''}>🔥 В першу чергу</option><option value="later" ${i.priority==='later'?'selected':''}>♡ На потім</option></select></label>
+    <label class="tg"><input type="checkbox" data-f="cancel_req" ${i.cancel_req?'checked':''}> Просить скасувати</label>
     <label>Ціна для покупця, ₴<input type="number" inputmode="numeric" data-f="final_uah" value="${i.final_uah??''}" placeholder="${i.est_uah??''}"></label>
     <label>Я заплатила, £<input type="number" inputmode="decimal" step="0.01" data-f="cost_gbp" value="${i.cost_gbp??''}"></label>
     <label class="full">Нотатка для себе<input type="text" data-f="admin_note" value="${esc(i.admin_note||'')}"></label>
@@ -272,9 +300,19 @@ document.addEventListener('click', async e => {
     try{const r = await rpc('admin_add_client',{p_key:ADMIN,p_name:n.trim()}); clients.push(r); clientFilter=r.id; render(); toast('Покупця додано');}catch{toast('Не вдалося додати');}
     return;
   }
-  const d = e.target.closest('[data-del]'); if(d){
-    if(!confirm('Прибрати цей запит?')) return;
-    try{await rpc('client_delete',{p_token:TOKEN,p_id:d.dataset.del}); items=items.filter(i=>i.id!==d.dataset.del); render(); toast('Запит прибрано');}catch{toast('Не вдалося прибрати');}
+  const pr = e.target.closest('[data-pri]'); if(pr){
+    const it = items.find(i=>i.id===pr.dataset.pri), np = it.priority==='later'?'asap':'later';
+    try{const r = await rpc('client_set_priority',{p_token:TOKEN,p_id:it.id,p_priority:np}); items=items.map(i=>i.id===r.id?r:i); render(); toast(np==='later'?'Перенесено в «На потім» ♡':'Позначено «В першу чергу» 🔥');}catch{toast('Не вдалося змінити');}
+    return;
+  }
+  const cx = e.target.closest('[data-cancel]'); if(cx){
+    const m = cx.dataset.mode, id = cx.dataset.cancel;
+    if(m==='del' && !confirm('Видалити цей запит?')) return;
+    if(m==='req' && !confirm('Попросити скасувати? Якщо річ уже замовлена на Vinted, я перевірю, чи це ще можливо, і напишу вам.')) return;
+    try{const r = await rpc('client_cancel',{p_token:TOKEN,p_id:id,p_on:m!=='undo'});
+      if(r.deleted){items=items.filter(i=>i.id!==id); toast('Запит видалено');}
+      else {items=items.map(i=>i.id===r.id?r:i); toast(m==='undo'?'Добре, залишаємо ✓':'Запит на скасування надіслано');}
+      render();}catch{toast('Не вдалося. Напишіть мені в Telegram');}
     return;
   }
   const s = e.target.closest('[data-save]'); if(s){
@@ -324,7 +362,7 @@ $('fSave').onclick = async () => {
   try{
     const photo = f ? await upload(f) : null;
     const tok = ADMIN ? $('fClient').value : TOKEN;
-    const r = await rpc('client_add', {p_token:tok, p_url:url||null, p_price:price===''?null:Number(price), p_comment:$('fCmt').value.trim()||null, p_photo:photo, p_title:$('fName').value.trim()||null});
+    const r = await rpc('client_add', {p_token:tok, p_url:url||null, p_price:price===''?null:Number(price), p_comment:$('fCmt').value.trim()||null, p_photo:photo, p_title:$('fName').value.trim()||null, p_priority:(document.querySelector('[name=fPri]:checked')||{}).value||'asap'});
     if(ADMIN){ await load(); } else { items.unshift(r); }
     ['fUrl','fName','fPrice','fCmt','fPhoto'].forEach(id=>$(id).value=''); $('fPrice').dispatchEvent(new Event('input'));
     closeSheet(); tab='all'; render(); toast('Додано ✓ Я перевірю й підтверджу ціну');
