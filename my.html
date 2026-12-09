@@ -99,7 +99,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--wine);outline-of
 .err{color:#A0262B;font-size:13.5px;margin-top:8px}
 .help{width:40px;height:40px;flex:none;border:0;border-radius:12px;background:var(--plum);color:#fff;font-weight:700;font-size:18px}
 .tour{position:fixed;inset:0;z-index:70;display:none}
-.tour.on{display:block}
+.tour.on{display:block;touch-action:none}
 .tour .shade{position:absolute;inset:0}
 .spot{position:fixed;border-radius:18px;box-shadow:0 0 0 9999px rgba(24,12,18,.72),0 0 0 3px #F2D58A;transition:all .3s ease;pointer-events:none}
 .tip{position:fixed;left:14px;right:14px;max-width:452px;margin:0 auto;padding:16px;border-radius:22px;background:#fff;box-shadow:0 16px 40px rgba(0,0,0,.3);transition:top .3s ease}
@@ -424,23 +424,30 @@ function showStep(){
   $('tipDots').innerHTML = steps.map((_,k)=>`<i class="${k===si?'on':''}"></i>`).join('');
   $('tBack').style.visibility = si ? 'visible' : 'hidden';
   $('tNext').textContent = si===steps.length-1 ? 'Зрозуміло ✓' : 'Далі';
-  const place = () => {
+  curEl = el;
+  if(el && el.id!=='fab' && el.id!=='helpBtn'){ el.scrollIntoView({block:'center', behavior:'instant'}); }
+  requestAnimationFrame(placeTip);
+  $('tNext').focus({preventScroll:true});
+}
+let curEl = null, placing = 0;
+function placeTip(){
+  const el = curEl, spot = $('spot'), tip = $('tip');
+  {
     if(!el){ spot.style.cssText='left:50%;top:40%;width:0;height:0'; tip.style.top='30vh'; return; }
     const r = el.getBoundingClientRect(), pad = 6;
     spot.style.cssText = `left:${r.left-pad}px;top:${r.top-pad}px;width:${r.width+pad*2}px;height:${r.height+pad*2}px`;
     const th = tip.offsetHeight, vh = innerHeight;
     tip.style.top = (r.bottom + 14 + th < vh ? r.bottom + 14 : Math.max(10, r.top - th - 14)) + 'px';
-  };
-  if(el && el.id!=='fab' && el.id!=='helpBtn'){ el.scrollIntoView({block:'center', behavior:'instant'}); }
-  requestAnimationFrame(place);
-  $('tNext').focus();
+  }
 }
 $('tNext').onclick = () => { if(si < steps.length-1){ si++; showStep(); } else endTour(false); };
 $('tBack').onclick = () => { if(si){ si--; showStep(); } };
 $('tNever').onclick = () => endTour(true);
 $('tourShade').onclick = () => {};
 $('helpBtn').onclick = startTour;
-addEventListener('resize', () => { if($('tour').classList.contains('on')) showStep(); });
+// при зміні розміру (на телефоні ховається адресний рядок) — лише переставляємо підсвітку, без прокрутки, інакше сторінка «стрибає»
+const reflow = () => { if(!$('tour').classList.contains('on')) return; cancelAnimationFrame(placing); placing = requestAnimationFrame(placeTip); };
+addEventListener('resize', reflow); addEventListener('scroll', reflow, {passive:true});
 document.addEventListener('keydown', e => { if(e.key==='Escape' && $('tour').classList.contains('on')) endTour(false); });
 
 load();
