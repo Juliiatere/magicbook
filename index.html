@@ -339,6 +339,9 @@ body:has(#product:not([hidden])) footer{margin-top:18px}
       <h2>До кожного замовлення — маленьке диво</h2>
       <p>Кожну посилку я пакую вручну, як подарунок, який хочеться відкрити під ялинкою.</p>
       <div class="gal">
+        <figure><img src="images2/pack-wax.jpg" alt="Книга, загорнута в синій папір зі сніжинками, з гілочкою ялини, мотузкою і сургучною печаткою Гоґвортсу" loading="lazy"><figcaption>Так я пакую книги: папір зі сніжинками, гілочка ялини й сургучна печатка Гоґвортсу</figcaption></figure>
+        <figure><img src="images2/pack-wax2.jpg" alt="Два загорнуті подарунки з сургучними печатками і марками" loading="lazy"><figcaption>Кожен подарунок запечатую воском вручну</figcaption></figure>
+        <figure><img src="images2/orders-flat.jpg" alt="Книги, термокружка, квиток 9¾ і листівки для замовлень" loading="lazy"><figcaption>Замовлення, які вже чекають відправки в Україну</figcaption></figure>
         <figure><img src="images2/xmas-cards.jpg" alt="Британські різдвяні листівки і конверти з гербом Гоґвортсу" loading="lazy"><figcaption>Різдвяні листівки на вибір і конверти з гербом Гоґвортсу</figcaption></figure>
         <figure><img src="images/gift.jpg" alt="Книга в різдвяній упаковці з квитком Platform 9¾ і червоним конвертом" loading="lazy"><figcaption>Різдвяна упаковка з гілочкою ялини та червоний конверт</figcaption></figure>
         <figure><img src="images/flatlay.jpg" alt="Квиток, листівки й брелок разом" loading="lazy"><figcaption>Квиток, листівки й брелок — усе з Британії</figcaption></figure>
@@ -444,7 +447,8 @@ const TELEGRAM = 'JullieFed';   // твій нік у Telegram без @
 const money = n => n == null ? 'за запитом' : n.toLocaleString('uk-UA') + ' ₴';   // ціни в гривнях
 
 const SLIDES = [
-  {img:'images2/studio-hogwarts.jpg', top:1, cat:null, tag:'Різдво 2026', title:'Подарунки до Різдва з Британії', text:'Книги, смаколики, іграшки й сувеніри зі світу Гаррі Поттера — усе зібрано власноруч в Англії та Шотландії.'},
+  {img:'images2/orders-mug.jpg', pos:'center 55%', top:1, cat:null, tag:'Різдво 2026', title:'Подарунки до Різдва з Британії', text:'Книги, смаколики, іграшки й сувеніри зі світу Гаррі Поттера — усе зібрано власноруч в Англії та Шотландії.'},
+  {img:'images2/orders-box.jpg', pos:'center 40%', cat:null, link:'gift', tag:'Вже пакую', title:'Перші посилки готуються в дорогу', text:'Книги, кружки, Берті Бот і листи з Гоґвортсу вже чекають відправки в Україну. Встигніть додати своє замовлення до 10 грудня.'},
   {img:'images2/trio-pb-fan.jpg', cat:'Книги', tag:'Книги', title:'Британські видання Гаррі Поттера', text:'Перші видання 2005 і 2007, класичні обкладинки 90-х, ювілейне видання і набори — від 200 ₴.'},
   {img:'images/frog-bright.jpg', top:1, pos:'center 22%', cat:'Смаколики', tag:'Смаколики', title:'Шоколадна жаба та британські смаколики', text:'Жаба з карткою чарівника, Yorkshire Tea, вафлі Tunnock\'s і шотландський шортбред.'},
   {img:'images/ornament.jpg', top:1, cat:'Ялинкові іграшки', tag:'На ялинку', title:'Іграшки з Гоґвортсу на вашу ялинку', text:'Дзеркало Еїналеж, Гоґвортс-експрес і Геґрід — офіційні, з Англії.'},
