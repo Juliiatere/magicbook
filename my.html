@@ -176,8 +176,8 @@ const TOKEN = qs.get('k') || '';
 const ADMIN = qs.get('admin') || '';
 const RATE = 60;
 
-const ST = {new:'Новий запит', ordered:'Замовлено', received:'У мене в Британії', shipped:'Відправлено в Україну', cancelled:'Скасовано'};
-const TABS = [['all','Усі'],['asap','🔥 В першу чергу'],['later','♡ На потім'],['new','Нові запити'],['ordered','Замовлено'],['received','У мене в Британії'],['shipped','Відправлено'],['unpaid','Не оплачено'],['cancelled','Скасовано']];
+const ST = {new:'Новий запит', ordered:'Замовлено · їде до мене', received:'У мене · готово до відправки', shipped:'Відправлено в Україну', cancelled:'Скасовано'};
+const TABS = [['all','Усі'],['asap','🔥 В першу чергу'],['later','♡ На потім'],['new','Нові запити'],['ordered','Їде до мене'],['received','Готово до відправки'],['shipped','Відправлено'],['unpaid','Не оплачено'],['cancelled','Скасовано']];
 let items = [], clients = [], tab = 'all', clientFilter = 'all';
 
 const $ = id => document.getElementById(id);
