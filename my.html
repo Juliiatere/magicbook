@@ -48,6 +48,12 @@ h1{margin:14px 4px 4px;font:700 34px/1.05 "Cormorant Garamond",Georgia,serif;col
 .chip[aria-pressed=true]{background:var(--wine);color:#fff;border-color:var(--wine)}
 .chip[aria-pressed=true] span{opacity:.85}
 .list{display:grid;gap:12px}
+.card.tap{cursor:pointer}
+.edithint{margin-top:6px;font-size:12px;color:var(--mute)}
+.lock{margin-top:10px;padding:10px 12px;border-radius:14px;background:#F6F1F3;font-size:13px;color:var(--plum)}
+.cur{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13px;color:var(--mute)}
+.cur img{width:48px;height:60px;object-fit:cover;border-radius:10px}
+.btn2{width:100%;min-height:48px;margin-top:8px;border:1.5px solid #D9CBD1;border-radius:16px;background:#fff;color:var(--plum);font-weight:700;font-size:15px}
 .card{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:12px;border-radius:var(--r);background:#fff;box-shadow:0 6px 24px rgba(53,30,40,.07)}
 .ph{width:96px;height:118px;border-radius:16px;overflow:hidden;background:var(--chip);display:grid;place-items:center}
 .ph img{width:100%;height:100%;object-fit:cover}
@@ -90,6 +96,7 @@ label{display:block;margin-top:12px;font-size:13.5px;font-weight:600;color:var(-
 label small{font-weight:500;color:var(--mute)}
 input[type=text],input[type=url],input[type=number],textarea,select{width:100%;margin-top:5px;padding:12px;border-radius:14px;border:1px solid #D9CBD1;background:#FBF8F9;font-size:16px}
 textarea{min-height:76px;resize:vertical}
+input:disabled{opacity:.55;background:#F1ECEE;cursor:not-allowed}
 input:focus,textarea:focus,select:focus{outline:2px solid var(--wine);outline-offset:1px}
 .est{margin-top:12px;padding:12px;border-radius:16px;border:1.5px dashed #C9A54A;background:#FFFBF0;font-size:13.5px;color:var(--plum)}
 .est b{font-size:20px;color:var(--wine)}
@@ -186,7 +193,8 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--wine);outline-of
   <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="fTitle">
     <button class="x" id="fClose" aria-label="Закрити">✕</button>
     <h2 id="fTitle">Додати річ</h2>
-    <p class="hint">Вставте посилання з Vinted або додайте фото, якщо посилання немає.</p>
+    <p class="hint" id="fHint">Вставте посилання з Vinted або додайте фото, якщо посилання немає.</p>
+    <div class="lock" id="fLock" hidden>Ця річ уже замовлена, тож посилання, ціну й фото змінити не можна. Можна змінити коментар і пріоритет.</div>
     <label id="fClientL" hidden>Покупець<select id="fClient"></select></label>
     <label>Посилання на оголошення<input type="url" id="fUrl" inputmode="url" placeholder="https://www.vinted.co.uk/items/…" autocomplete="off"></label>
     <label>Назва <small>(необов'язково)</small><input type="text" id="fName" maxlength="200" placeholder="Напр., The Case of Fantastic Beasts"></label>
@@ -198,9 +206,11 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--wine);outline-of
       <label><input type="radio" name="fPri" value="later">♡ На потім</label>
     </div>
     <label>Коментар <small>(видання, стан, побажання)</small><textarea id="fCmt" maxlength="1000" placeholder="Напр., тільки якщо є суперобкладинка"></textarea></label>
-    <label>Фото <small>(необов'язково)</small><input type="file" id="fPhoto" accept="image/*"></label>
+    <label id="fPhotoL">Фото <small>(необов'язково)</small><input type="file" id="fPhoto" accept="image/*"></label>
+    <div class="cur" id="fCur" hidden><img id="fCurImg" alt=""><span>Поточне фото. Оберіть нове, щоб замінити.</span></div>
     <div class="err" id="fErr" role="alert"></div>
     <button class="btn" id="fSave">Зберегти</button>
+    <button class="btn2" id="fCancel" hidden>Скасувати</button>
   </section>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -298,7 +308,7 @@ function card(i){
   const p = i.final_uah!=null ? `${money(i.final_uah)}` : i.est_uah!=null ? `≈ ${money(i.est_uah)}<small>орієнтовно, остаточну ціну підтверджу</small>` : `<small style="font-size:14px">Ціну уточнюю</small>`;
   const vp = i.vinted_price!=null ? ` · на Vinted £${Number(i.vinted_price).toFixed(2)}` : '';
   const cl = ADMIN ? (clients.find(c=>c.id===i.client_id)||{}).name : '';
-  return `<article class="card" id="it-${esc(i.id)}">
+  return `<article class="card${!ADMIN && i.status!=='cancelled'?' tap':''}" id="it-${esc(i.id)}" ${!ADMIN && i.status!=='cancelled'?`data-edit="${esc(i.id)}" tabindex="0" role="button" aria-label="Редагувати: ${esc(title)}"`:''}>
     <div class="ph">${photo?`<img src="${esc(photo)}" alt="" loading="lazy">`:SEAL}</div>
     <div>
       <div class="badges"><span class="b st-${esc(i.status)}">${esc(ST[i.status])}</span>${i.status!=='cancelled'?(i.paid?'<span class="b paid">✓ Оплачено</span>':'<span class="b unpaid">Не оплачено</span>'):''}${i.cancel_req?'<span class="b cancel">Просить скасувати</span>':''}</div>
@@ -306,6 +316,7 @@ function card(i){
       <div class="price">${p}</div>
       <div class="meta">${cl?`👤 ${esc(cl)}${url||vp?' · ':''}`:''}${url?`<a href="${esc(url)}" target="_blank" rel="noopener">Оголошення ↗</a>`:''}${esc(vp)}</div>
       ${i.comment?`<div class="cmt">${esc(i.comment)}</div>`:''}
+      ${!ADMIN && i.status!=='cancelled' ? '<div class="edithint">✎ Натисніть на картку, щоб змінити</div>' : ''}
       ${!ADMIN && !['shipped','cancelled'].includes(i.status) ? `<div class="row">
         <button class="pri ${i.priority}" data-pri="${i.id}" aria-label="Змінити пріоритет">${i.priority==='later'?'♡ На потім':'🔥 В першу чергу'}</button>
         ${i.status==='new' && !i.paid ? `<button class="act" data-cancel="${i.id}" data-mode="del">Видалити</button>`
@@ -375,12 +386,44 @@ document.addEventListener('click', async e => {
 
 /* ---------- форма ---------- */
 const wrapEl = $('sheetWrap');
+let editId = null;
+const FIELDS = ['fUrl','fName','fPrice','fCmt','fPhoto'];
+function resetForm(){
+  editId = null; FIELDS.forEach(id=>{ $(id).value=''; $(id).disabled=false; });
+  document.querySelector('[name=fPri][value=asap]').checked = true;
+  $('fTitle').textContent = 'Додати річ'; $('fHint').hidden = false; $('fLock').hidden = true; $('fCur').hidden = true;
+  $('fPhotoL').hidden = false; $('fCancel').hidden = true; $('fSave').textContent = 'Зберегти'; $('fErr').textContent = '';
+  $('fEst').hidden = false; document.querySelector('.sheet').scrollTop = 0;
+  $('fPrice').dispatchEvent(new Event('input'));
+}
+function openEdit(id){
+  const i = items.find(x=>x.id===id); if(!i) return;
+  resetForm(); editId = id;
+  const open = i.status==='new';
+  $('fTitle').textContent = 'Редагувати'; $('fHint').hidden = true; $('fLock').hidden = open;
+  $('fUrl').value = i.url||''; $('fName').value = i.title||''; $('fPrice').value = i.vinted_price ?? ''; $('fCmt').value = i.comment||'';
+  document.querySelector(`[name=fPri][value=${i.priority==='later'?'later':'asap'}]`).checked = true;
+  ['fUrl','fName','fPrice','fPhoto'].forEach(f=>$(f).disabled = !open);
+  $('fPhotoL').hidden = !open;
+  if(safeUrl(i.photo)){ $('fCurImg').src = i.photo; $('fCur').hidden = !open; }
+  $('fPrice').dispatchEvent(new Event('input'));
+  $('fEst').hidden = !open;
+  $('fCancel').hidden = false; $('fSave').textContent = 'Зберегти зміни';
+  document.querySelector('.sheet').scrollTop = 0; wrapEl.classList.add('open');
+}
 function openSheet(){
+  resetForm();
   if(ADMIN){ $('fClientL').hidden=false; $('fClient').innerHTML = clients.map(c=>`<option value="${esc(c.token)}" ${c.id===clientFilter?'selected':''}>${esc(c.name)}</option>`).join(''); }
   wrapEl.classList.add('open'); setTimeout(()=>$('fUrl').focus(),200);
 }
 function closeSheet(){ wrapEl.classList.remove('open'); }
-$('fab').onclick = openSheet; $('fClose').onclick = closeSheet; $('sheetBg').onclick = closeSheet;
+$('fCancel').onclick = closeSheet;
+$('fab').onclick = openSheet;
+document.addEventListener('click', e => {
+  if(ADMIN || e.target.closest('button,a,input,select,textarea,label')) return;
+  const c = e.target.closest('[data-edit]'); if(c) openEdit(c.dataset.edit);
+});
+document.addEventListener('keydown', e => { const c = e.target.closest && e.target.closest('[data-edit]'); if(c && e.target===c && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); openEdit(c.dataset.edit); } }); $('fClose').onclick = closeSheet; $('sheetBg').onclick = closeSheet;
 document.addEventListener('keydown', e => { if(e.key==='Escape') closeSheet(); });
 $('fPrice').addEventListener('input', () => {
   const p = parseFloat($('fPrice').value);
@@ -405,9 +448,21 @@ async function upload(file){
 $('fSave').onclick = async () => {
   const url = $('fUrl').value.trim(), f = $('fPhoto').files[0], price = $('fPrice').value;
   $('fErr').textContent = '';
-  if(!url && !f){ $('fErr').textContent = 'Додайте посилання або фото.'; return; }
+  const locked = editId && (items.find(x=>x.id===editId)||{}).status!=='new';
+  const hasPhoto = f || (editId && safeUrl((items.find(x=>x.id===editId)||{}).photo));
+  if(!locked && !url && !hasPhoto){ $('fErr').textContent = 'Додайте посилання або фото.'; return; }
   if(url && !safeUrl(url)){ $('fErr').textContent = 'Посилання має починатися з https://'; return; }
   const btn = $('fSave'); btn.disabled = true; btn.textContent = 'Зберігаю…';
+  if(editId){
+    try{
+      const i = items.find(x=>x.id===editId), p = {comment:$('fCmt').value.trim(), priority:(document.querySelector('[name=fPri]:checked')||{}).value||'asap'};
+      if(i.status==='new'){ p.url = url; p.title = $('fName').value.trim(); p.vinted_price = price; if(f) p.photo = await upload(f); }
+      const r = await rpc('client_edit', {p_token:TOKEN, p_id:editId, p});
+      items = items.map(x=>x.id===r.id?r:x); closeSheet(); render();
+      toast(i.final_uah!=null && r.final_uah==null ? 'Збережено ✓ Я підтверджу нову ціну' : 'Зміни збережено ✓');
+    }catch(e){ $('fErr').textContent = 'Не вдалося зберегти. Спробуйте ще раз або напишіть мені в Telegram.'; }
+    btn.disabled = false; btn.textContent = 'Зберегти зміни'; return;
+  }
   try{
     const photo = f ? await upload(f) : null;
     const tok = ADMIN ? $('fClient').value : TOKEN;
@@ -460,6 +515,7 @@ const STEPS = [
   {sel:null, t:'Вітаю! 👋', p:'Це ваша сторінка замовлень. За 30 секунд покажу, що тут де.'},
   {sel:'#sum', t:'Скільки й за що', p:'«Разом» — вартість усіх речей. «Оплачено» — що ви вже переказали. «До сплати» — скільки лишилось.'},
   {sel:'#tabs', t:'Вкладки', p:'Фільтр за статусом: нові запити, що їде до мене, що вже в мене й готове до відправки, що відправлено вам. Гортайте вбік — там ще 🔥 «В першу чергу», ♡ «На потім» і «Не оплачено».'},
+  {sel:'.card .edithint', t:'Змінити запит', p:'Натисніть на картку — відкриється форма. Можна вставити інше посилання, змінити ціну, назву, фото чи коментар. Якщо річ уже замовлена, можна змінити лише коментар і пріоритет.'},
   {sel:'.card .badges', t:'Два бейджі на картці', p:'Перший — де зараз річ: «Новий запит», «Замовлено · їде до мене», «У мене · готово до відправки», «Відправлено». Другий — чи оплачено.'},
   {sel:'.card .pri', t:'🔥 чи ♡', p:'«В першу чергу» — купую, щойно зможу. «На потім» — список бажань: не купую і не рахую в суму, поки не перемкнете.'},
   {sel:'.card .act', t:'Видалити чи скасувати', p:'Новий запит можна просто видалити. Якщо річ уже замовлена — «Скасувати» надішле мені прохання, і я перевірю, чи це ще можливо.'},
