@@ -307,7 +307,7 @@ function render(){
   $('sum').hidden = false; $('sum').innerHTML = h;
 
   if(ADMIN) renderAdminBox();
-  const inTab = (i,k) => k==='all' ? true : k==='unpaid' ? (!i.paid && i.status!=='cancelled') : k==='asap'||k==='later' ? (i.priority===k && !['shipped','cancelled'].includes(i.status)) : i.status===k;
+  const inTab = (i,k) => k==='all' ? true : k==='unpaid' ? (!i.paid && i.status!=='cancelled') : k==='asap'||k==='later' ? (i.priority===k && i.status==='new') : i.status===k;
   const cnt = k => all.filter(i=>inTab(i,k)).length;
   $('tabs').innerHTML = TABS.filter(([k])=>k!=='cancelled'||cnt(k)).map(([k,l])=>`<button class="chip" data-t="${k}" aria-pressed="${tab===k}">${l}<span>${cnt(k)}</span></button>`).join('');
   const shown = all.filter(i => inTab(i,tab));
