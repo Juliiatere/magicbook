@@ -73,7 +73,8 @@ h1{margin:14px 4px 4px;font:700 34px/1.05 "Cormorant Garamond",Georgia,serif;col
 .b.paid{background:var(--okbg);color:var(--ok)}
 .b.unpaid{background:var(--warnbg);color:var(--warn)}
 .b.claim{background:#E3EEF9;color:#24527F}
-.paybtn{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;border-radius:99px;border:1.5px solid var(--ok);background:var(--okbg);color:var(--ok);font-size:13px;font-weight:700}
+.paybtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--ok);color:#fff;font-size:14.5px;font-weight:700;box-shadow:0 4px 12px rgba(47,107,79,.28)}
+.paybtn:active{transform:translateY(1px);box-shadow:0 2px 6px rgba(47,107,79,.28)}
 .b.cancel{background:#FBE3E4;color:#A0262B}
 .pri{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 12px;border-radius:99px;border:1.5px solid #E3D6DB;background:#fff;font-size:13px;font-weight:700;color:var(--plum)}
 .pri.asap{border-color:var(--wine);background:#F8ECF0;color:var(--wine)}
@@ -332,7 +333,7 @@ function card(i){
       ${i.comment?`<div class="cmt">${esc(i.comment)}</div>`:''}
       ${!ADMIN && i.status!=='cancelled' ? '<div class="edithint">✎ Натисніть на картку, щоб змінити</div>' : ''}
       ${!ADMIN && !['shipped','cancelled'].includes(i.status) ? `<div class="row">
-        ${!i.paid && !i.pay_claimed && i.status!=='new' ? `<button class="paybtn" data-claim="${i.id}" data-on="1">✓ Я оплатив</button>` : ''}
+        ${!i.paid && !i.pay_claimed && i.status!=='new' ? `<button class="paybtn" data-claim="${i.id}" data-on="1">Я оплатив — відмітити ✓</button>` : ''}
         ${['new','ready'].includes(i.status) ? `<button class="pri ${i.priority}" data-pri="${i.id}" aria-label="Змінити пріоритет">${i.priority==='later'?'♡ На потім':'🔥 В першу чергу'}</button>` : ''}
         ${!i.paid && i.pay_claimed ? `<button class="act" data-claim="${i.id}" data-on="0">Зняти позначку «оплатив»</button>` : ''}
         ${['new','ready'].includes(i.status) && !i.paid && !i.pay_claimed ? `<button class="act" data-cancel="${i.id}" data-mode="del">Видалити</button>`
