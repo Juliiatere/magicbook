@@ -73,8 +73,9 @@ h1{margin:14px 4px 4px;font:700 34px/1.05 "Cormorant Garamond",Georgia,serif;col
 .b.paid{background:var(--okbg);color:var(--ok)}
 .b.unpaid{background:var(--warnbg);color:var(--warn)}
 .b.claim{background:#E3EEF9;color:#24527F}
-.paybtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--ok);color:#fff;font-size:14.5px;font-weight:700;box-shadow:0 4px 12px rgba(47,107,79,.28)}
-.paybtn:active{transform:translateY(1px);box-shadow:0 2px 6px rgba(47,107,79,.28)}
+.paybtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-size:14.5px;font-weight:700}
+.paybtn:active{transform:translateY(1px)}
+.paybtn.on{border-color:var(--ok);color:var(--ok);background:#fff}
 .b.cancel{background:#FBE3E4;color:#A0262B}
 .pri{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 12px;border-radius:99px;border:1.5px solid #E3D6DB;background:#fff;font-size:13px;font-weight:700;color:var(--plum)}
 .pri.asap{border-color:var(--wine);background:#F8ECF0;color:var(--wine)}
@@ -333,9 +334,9 @@ function card(i){
       ${i.comment?`<div class="cmt">${esc(i.comment)}</div>`:''}
       ${!ADMIN && i.status!=='cancelled' ? '<div class="edithint">✎ Натисніть на картку, щоб змінити</div>' : ''}
       ${!ADMIN && !['shipped','cancelled'].includes(i.status) ? `<div class="row">
-        ${!i.paid && !i.pay_claimed && i.status!=='new' ? `<button class="paybtn" data-claim="${i.id}" data-on="1">Я оплатив — відмітити ✓</button>` : ''}
+        ${!i.paid && i.status!=='new' ? (i.pay_claimed ? `<button class="paybtn on" data-claim="${i.id}" data-on="0" aria-pressed="true">✓ Оплатив — чекає підтвердження</button>` : `<button class="paybtn" data-claim="${i.id}" data-on="1" aria-pressed="false">Я оплатив — відмітити</button>`) : ''}
         ${['new','ready'].includes(i.status) ? `<button class="pri ${i.priority}" data-pri="${i.id}" aria-label="Змінити пріоритет">${i.priority==='later'?'♡ На потім':'🔥 В першу чергу'}</button>` : ''}
-        ${!i.paid && i.pay_claimed ? `<button class="act" data-claim="${i.id}" data-on="0">Зняти позначку «оплатив»</button>` : ''}
+
         ${['new','ready'].includes(i.status) && !i.paid && !i.pay_claimed ? `<button class="act" data-cancel="${i.id}" data-mode="del">Видалити</button>`
           : i.cancel_req ? `<button class="act" data-cancel="${i.id}" data-mode="undo">Не скасовувати</button>`
           : `<button class="act" data-cancel="${i.id}" data-mode="req">Скасувати</button>`}
@@ -380,6 +381,7 @@ document.addEventListener('click', async e => {
   }
   const cl = e.target.closest('[data-claim]'); if(cl){
     const on = cl.dataset.on==='1';
+    if(!on && !confirm('Зняти позначку «оплатив»?')) return;
     if(on && !confirm('Позначити цю річ як оплачену? Я перевірю переказ і підтверджу.')) return;
     try{const r = await rpc('client_claim_paid',{p_token:TOKEN,p_id:cl.dataset.claim,p_on:on}); items=items.map(i=>i.id===r.id?r:i); render(); toast(on?'Дякую! Я перевірю й підтверджу оплату ✓':'Позначку знято');}catch{toast('Не вдалося. Напишіть мені в Telegram');}
     return;
