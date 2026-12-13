@@ -36,11 +36,20 @@ header{position:sticky;top:0;z-index:20;padding:10px 14px}
 h1{margin:14px 4px 4px;font:700 34px/1.05 "Cormorant Garamond",Georgia,serif;color:var(--plum)}
 .lead{margin:0 4px 14px;color:var(--mute);font-size:14px}
 .sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border-radius:var(--r)}
-.tile{padding:10px 8px;border-radius:16px;background:rgba(255,255,255,.75);text-align:center}
+.tile{display:block;width:100%;border:0;font:inherit;color:inherit;padding:10px 8px;border-radius:16px;background:rgba(255,255,255,.75);text-align:center}
 .tile small{display:block;font-size:11.5px;color:var(--mute);line-height:1.25}
 .tile b{display:block;margin-top:4px;font-size:18px;color:var(--plum);font-variant-numeric:tabular-nums;white-space:nowrap}
 .tile.due{background:#fff;box-shadow:inset 0 0 0 2px var(--wine)}
 .tile.due b{color:var(--wine)}
+.tile em{display:block;margin-top:2px;font-style:normal;font-size:12px;font-weight:600;color:var(--mute);text-decoration:underline}
+.tile[disabled]{cursor:default}
+.prow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 0;border:0;border-top:1px solid #EADDE2;background:none;text-align:left;font-size:14px;color:var(--ink)}
+.prow img,.prow .ph0{width:44px;height:54px;flex:none;border-radius:10px;object-fit:cover;background:var(--chip)}
+.prow span{flex:1;overflow-wrap:anywhere}
+.prow small{display:block;color:var(--mute);font-size:12px}
+.prow b{white-space:nowrap;color:var(--wine)}
+#payNp .box{top:auto;bottom:0;left:0;right:0;max-width:480px;border-radius:26px 26px 0 0;max-height:80vh;padding:18px 16px 26px}
+.ptotal{display:flex;justify-content:space-between;padding-top:10px;border-top:2px solid var(--plum);font-weight:700;color:var(--plum)}
 .tile.ready{background:#fff;box-shadow:inset 0 0 0 2px var(--ok)}
 .tile.ready b{color:var(--ok)}
 .readynote{margin-top:6px;padding:6px 10px;border-radius:12px;background:var(--okbg);color:var(--ok);font-size:12.5px;font-weight:600}
@@ -223,6 +232,8 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--wine);outline-of
   </section>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<div class="np" id="payNp" role="dialog" aria-modal="true" aria-labelledby="payT"><div class="bgd" data-payclose></div>
+  <div class="box"><button class="x" data-payclose aria-label="Закрити">✕</button><h3 id="payT"></h3><p id="payP" style="margin:0 0 6px;font-size:13px;color:var(--mute)"></p><div id="payList"></div></div></div>
 <div class="np" id="np" role="dialog" aria-modal="true" aria-labelledby="npT"><div class="bgd" id="npBg"></div>
   <div class="box"><button class="x" id="npX" aria-label="Закрити">✕</button><h3 id="npT">Оновлення</h3><div id="npList"></div></div></div>
 <div class="tour" id="tour" role="dialog" aria-modal="true" aria-labelledby="tipT">
@@ -242,7 +253,7 @@ const ADMIN = qs.get('admin') || '';
 const RATE = 60;
 
 const ST = {new:'Новий запит', ready:'Готово до оплати', ordered:'Замовлено · їде до мене', received:'У мене · готово до відправки', shipped:'Відправлено в Україну', cancelled:'Скасовано'};
-const TABS = [['all','Усі'],['asap','🔥 В першу чергу'],['later','♡ На потім'],['ready','💳 Готово до оплати'],['new','Нові запити'],['ordered','Їде до мене'],['received','Готово до відправки'],['shipped','Відправлено'],['unpaid','Не оплачено'],['cancelled','Скасовано']];
+const TABS = [['all','Усі'],['asap','🔥 В першу чергу'],['ready','💳 Готово до оплати'],['ordered','Їде до мене'],['received','Готово до відправки'],['shipped','Відправлено'],['unpaid','Не оплачено'],['later','♡ На потім'],['cancelled','Скасовано']];
 let items = [], clients = [], tab = 'all', clientFilter = 'all';
 
 const $ = id => document.getElementById(id);
@@ -299,8 +310,9 @@ function render(){
   const ready = all.filter(i => !i.paid && !i.pay_claimed && i.status==='ready');
   const waiting = all.filter(i => !i.paid && i.status==='new' && i.priority!=='later');
   const paidSum = sumOf(all.filter(i=>i.paid && i.status!=='cancelled'));
-  let h = `<div class="tile${sumOf(bought)?' due':''}"><small>Оплатити — вже замовлено</small><b>${money(sumOf(bought))}</b></div>
-    <div class="tile${sumOf(ready)?' ready':''}"><small>💳 Готово до оплати — замовлю одразу</small><b>${money(sumOf(ready))}</b></div>`;
+  payLists = {bought, ready};
+  let h = `<button class="tile${sumOf(bought)?' due':''}" data-pay="bought" ${bought.length?'':'disabled'}><small>Оплатити — вже замовлено</small><b>${money(sumOf(bought))}</b>${bought.length?`<em>${bought.length} шт. · показати ›</em>`:''}</button>
+    <button class="tile${sumOf(ready)?' ready':''}" data-pay="ready" ${ready.length?'':'disabled'}><small>💳 Готово до оплати — замовлю одразу</small><b>${money(sumOf(ready))}</b>${ready.length?`<em>${ready.length} шт. · показати ›</em>`:''}</button>`;
   const notes = [];
   if(claimed.length) notes.push(`${money(sumOf(claimed))} — позначено «оплатив», чекає підтвердження`);
   if(paidSum) notes.push(`уже оплачено ${money(paidSum)}`);
@@ -311,7 +323,7 @@ function render(){
   if(ADMIN) renderAdminBox();
   const inTab = (i,k) => k==='all' ? true : k==='unpaid' ? (!i.paid && i.status!=='cancelled') : k==='asap'||k==='later' ? (i.priority===k && ['new','ready'].includes(i.status)) : i.status===k;
   const cnt = k => all.filter(i=>inTab(i,k)).length;
-  $('tabs').innerHTML = TABS.filter(([k])=>k!=='cancelled'||cnt(k)).map(([k,l])=>`<button class="chip" data-t="${k}" aria-pressed="${tab===k}">${l}<span>${cnt(k)}</span></button>`).join('');
+  $('tabs').innerHTML = TABS.filter(([k])=>!['cancelled','ready'].includes(k)||cnt(k)||tab===k).map(([k,l])=>`<button class="chip" data-t="${k}" aria-pressed="${tab===k}">${l}<span>${cnt(k)}</span></button>`).join('');
   const shown = all.filter(i => inTab(i,tab));
   $('list').innerHTML = shown.length ? shown.map(card).join('') : `<div class="empty glass">${tab==='all'?'Поки нічого немає. Натисніть «Додати річ» унизу.':'У цьому розділі поки порожньо.'}</div>`;
 }
@@ -412,6 +424,23 @@ document.addEventListener('click', async e => {
 
 /* ---------- форма ---------- */
 const wrapEl = $('sheetWrap');
+let payLists = {bought:[], ready:[]};
+function openPay(kind){
+  const list = payLists[kind]||[]; if(!list.length) return;
+  const nm = i => i.title || (safeUrl(i.url) ? 'Річ з Vinted' : 'Річ за фото');
+  $('payT').textContent = kind==='bought' ? 'Оплатити — вже замовлено' : '💳 Готово до оплати';
+  $('payP').textContent = kind==='bought' ? 'Ці речі я вже купила за свої кошти — оплатіть їх у першу чергу.' : 'Оголошення й ціну я перевірила. Оплатите — замовлю одразу.';
+  $('payList').innerHTML = list.map(i=>`<button class="prow" data-go="${esc(i.id)}">${safeUrl(i.photo)?`<img src="${esc(i.photo)}" alt="">`:'<i class="ph0"></i>'}<span>${esc(nm(i))}<small>${esc(ST[i.status])}</small></span><b>${money(priceOf(i)||0)}</b></button>`).join('')
+    + `<div class="ptotal"><span>Разом</span><span>${money(list.reduce((s,i)=>s+(priceOf(i)||0),0))}</span></div>`;
+  $('payNp').classList.add('on');
+}
+const closePay = () => $('payNp').classList.remove('on');
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-pay]'); if(t){ openPay(t.dataset.pay); return; }
+  if(e.target.closest('[data-payclose]')){ closePay(); return; }
+  const r = e.target.closest('.prow[data-go]'); if(r){ closePay(); tab='all'; render(); const c=document.getElementById('it-'+r.dataset.go); if(c){ c.scrollIntoView({block:'center'}); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); } }
+});
+document.addEventListener('keydown', e => { if(e.key==='Escape') closePay(); });
 let editId = null;
 const FIELDS = ['fUrl','fName','fPrice','fCmt','fPhoto'];
 function resetForm(){
