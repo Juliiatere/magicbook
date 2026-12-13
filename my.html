@@ -68,6 +68,8 @@ h1{margin:14px 4px 4px;font:700 34px/1.05 "Cormorant Garamond",Georgia,serif;col
 .b.st-cancelled{background:#EEE;color:#666}
 .b.paid{background:var(--okbg);color:var(--ok)}
 .b.unpaid{background:var(--warnbg);color:var(--warn)}
+.b.claim{background:#E3EEF9;color:#24527F}
+.paybtn{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;border-radius:99px;border:1.5px solid var(--ok);background:var(--okbg);color:var(--ok);font-size:13px;font-weight:700}
 .b.cancel{background:#FBE3E4;color:#A0262B}
 .pri{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 12px;border-radius:99px;border:1.5px solid #E3D6DB;background:#fff;font-size:13px;font-weight:700;color:var(--plum)}
 .pri.asap{border-color:var(--wine);background:#F8ECF0;color:var(--wine)}
@@ -286,13 +288,15 @@ function render(){
   const nm = i => i.title || (safeUrl(i.url) ? 'Річ з Vinted' : 'Річ за фото');
   const row = i => `<button class="pline" data-go="${esc(i.id)}"><span>${esc(nm(i))}</span><b>${priceOf(i)!=null?(i.final_uah==null?'≈ ':'')+money(priceOf(i)):'ціну уточнюю'}</b></button>`;
   const sumOf = a => a.reduce((s,i)=>s+(priceOf(i)||0),0);
-  const bought = all.filter(i => !i.paid && ['ordered','received','shipped'].includes(i.status));
-  const ahead = all.filter(i => !i.paid && i.status==='new' && i.priority!=='later');
+  const claimed = all.filter(i => !i.paid && i.pay_claimed && i.status!=='cancelled');
+  const bought = all.filter(i => !i.paid && !i.pay_claimed && ['ordered','received','shipped'].includes(i.status));
+  const ahead = all.filter(i => !i.paid && !i.pay_claimed && i.status==='new' && i.priority!=='later');
   const paidSum = sumOf(all.filter(i=>i.paid && i.status!=='cancelled'));
   const est = ahead.some(i=>i.final_uah==null);
   let h = `<div class="tile${sumOf(bought)?' due':''}"><small>Оплатити — вже замовлено</small><b>${money(sumOf(bought))}</b></div>
     <div class="tile"><small>Наперед — 🔥 у списку</small><b>${est&&ahead.length?'≈ ':''}${money(sumOf(ahead))}</b></div>`;
   const notes = [];
+  if(claimed.length) notes.push(`${money(sumOf(claimed))} — позначено «оплатив», чекає підтвердження`);
   if(paidSum) notes.push(`уже оплачено ${money(paidSum)}`);
   if(est && ahead.length) notes.push('«≈» — орієнтовно, ціну підтверджу');
   if(notes.length) h += `<p class="sumnote">${esc(notes.join(' · '))}</p>`;
@@ -316,14 +320,16 @@ function card(i){
   return `<article class="card${!ADMIN && i.status!=='cancelled'?' tap':''}" id="it-${esc(i.id)}" ${!ADMIN && i.status!=='cancelled'?`data-edit="${esc(i.id)}" tabindex="0" role="button" aria-label="Редагувати: ${esc(title)}"`:''}>
     <div class="ph">${photo?`<img src="${esc(photo)}" alt="" loading="lazy">`:SEAL}</div>
     <div>
-      <div class="badges"><span class="b st-${esc(i.status)}">${esc(ST[i.status])}</span>${i.status!=='cancelled'?(i.paid?'<span class="b paid">✓ Оплачено</span>':'<span class="b unpaid">Не оплачено</span>'):''}${i.cancel_req?'<span class="b cancel">Просить скасувати</span>':''}</div>
+      <div class="badges"><span class="b st-${esc(i.status)}">${esc(ST[i.status])}</span>${i.status!=='cancelled'?(i.paid?'<span class="b paid">✓ Оплачено</span>':i.pay_claimed?'<span class="b claim">Оплатив · чекає підтвердження</span>':'<span class="b unpaid">Не оплачено</span>'):''}${i.cancel_req?'<span class="b cancel">Просить скасувати</span>':''}</div>
       <h3>${esc(title)}</h3>
       <div class="price">${p}</div>
       <div class="meta">${cl?`👤 ${esc(cl)}${url||vp?' · ':''}`:''}${url?`<a href="${esc(url)}" target="_blank" rel="noopener">Оголошення ↗</a>`:''}${esc(vp)}</div>
       ${i.comment?`<div class="cmt">${esc(i.comment)}</div>`:''}
       ${!ADMIN && i.status!=='cancelled' ? '<div class="edithint">✎ Натисніть на картку, щоб змінити</div>' : ''}
       ${!ADMIN && !['shipped','cancelled'].includes(i.status) ? `<div class="row">
-        <button class="pri ${i.priority}" data-pri="${i.id}" aria-label="Змінити пріоритет">${i.priority==='later'?'♡ На потім':'🔥 В першу чергу'}</button>
+        ${!i.paid && !i.pay_claimed && !(i.status==='new' && i.priority==='later') ? `<button class="paybtn" data-claim="${i.id}" data-on="1">✓ Я оплатив</button>` : ''}
+        ${i.status==='new' ? `<button class="pri ${i.priority}" data-pri="${i.id}" aria-label="Змінити пріоритет">${i.priority==='later'?'♡ На потім':'🔥 В першу чергу'}</button>` : ''}
+        ${!i.paid && i.pay_claimed ? `<button class="act" data-claim="${i.id}" data-on="0">Зняти позначку «оплатив»</button>` : ''}
         ${i.status==='new' && !i.paid ? `<button class="act" data-cancel="${i.id}" data-mode="del">Видалити</button>`
           : i.cancel_req ? `<button class="act" data-cancel="${i.id}" data-mode="undo">Не скасовувати</button>`
           : `<button class="act" data-cancel="${i.id}" data-mode="req">Скасувати</button>`}
@@ -364,6 +370,12 @@ document.addEventListener('click', async e => {
   if(e.target.id==='addClient'){
     const n = prompt("Ім'я покупця:"); if(!n) return;
     try{const r = await rpc('admin_add_client',{p_key:ADMIN,p_name:n.trim()}); clients.push(r); clientFilter=r.id; render(); toast('Покупця додано');}catch{toast('Не вдалося додати');}
+    return;
+  }
+  const cl = e.target.closest('[data-claim]'); if(cl){
+    const on = cl.dataset.on==='1';
+    if(on && !confirm('Позначити цю річ як оплачену? Я перевірю переказ і підтверджу.')) return;
+    try{const r = await rpc('client_claim_paid',{p_token:TOKEN,p_id:cl.dataset.claim,p_on:on}); items=items.map(i=>i.id===r.id?r:i); render(); toast(on?'Дякую! Я перевірю й підтверджу оплату ✓':'Позначку знято');}catch{toast('Не вдалося. Напишіть мені в Telegram');}
     return;
   }
   const pr = e.target.closest('[data-pri]'); if(pr){
@@ -523,6 +535,7 @@ const STEPS = [
   {sel:'#tabs', t:'Вкладки', p:'Фільтр за статусом: нові запити, що їде до мене, що вже в мене й готове до відправки, що відправлено вам. Гортайте вбік — там ще 🔥 «В першу чергу», ♡ «На потім» і «Не оплачено».'},
   {sel:'.card .edithint', t:'Змінити запит', p:'Натисніть на картку — відкриється форма. Можна вставити інше посилання, змінити ціну, назву, фото чи коментар. Якщо річ уже замовлена, можна змінити лише коментар і пріоритет.'},
   {sel:'.card .badges', t:'Два бейджі на картці', p:'Перший — де зараз річ: «Новий запит», «Замовлено · їде до мене», «У мене · готово до відправки», «Відправлено». Другий — чи оплачено.'},
+  {sel:'.card .paybtn', t:'✓ Я оплатив', p:'Переказали гроші — натисніть на картці «Я оплатив». З\'явиться позначка «чекає підтвердження», а я перевірю переказ і поставлю «Оплачено».'},
   {sel:'.card .pri', t:'🔥 чи ♡', p:'«В першу чергу» — купую, щойно зможу. «На потім» — список бажань: не купую і не рахую в суму, поки не перемкнете.'},
   {sel:'.card .act', t:'Видалити чи скасувати', p:'Новий запит можна просто видалити. Якщо річ уже замовлена — «Скасувати» надішле мені прохання, і я перевірю, чи це ще можливо.'},
   {sel:'#fab', t:'Додати нову річ', p:'Вставте посилання з Vinted і ціну — одразу побачите орієнтовну ціну в гривнях. Можна додати фото й коментар. Я перевірю й підтверджу ціну.'},
