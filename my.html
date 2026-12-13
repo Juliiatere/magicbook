@@ -35,19 +35,13 @@ header{position:sticky;top:0;z-index:20;padding:10px 14px}
 .logo small{display:block;font-size:12px;color:var(--mute);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 h1{margin:14px 4px 4px;font:700 34px/1.05 "Cormorant Garamond",Georgia,serif;color:var(--plum)}
 .lead{margin:0 4px 14px;color:var(--mute);font-size:14px}
-.sum{display:grid;gap:10px;padding:12px;border-radius:var(--r)}
-.pay{padding:14px;border-radius:18px;background:rgba(255,255,255,.85)}
-.pay.urgent{background:#fff;border:2px solid var(--wine);box-shadow:0 8px 24px rgba(93,30,51,.12)}
-.pay.ok{text-align:center}
-.ph1{display:flex;align-items:baseline;gap:10px}
-.ph1 b{flex:1;font:700 22px/1.1 "Cormorant Garamond",Georgia,serif;color:var(--plum)}
-.pay.urgent .ph1 b{color:var(--wine)}
-.ph1 span{font-size:20px;font-weight:700;color:var(--wine);font-variant-numeric:tabular-nums;white-space:nowrap}
-.pay p{margin:4px 0 6px;font-size:13px;color:var(--mute)}
-.pline{display:flex;gap:10px;width:100%;padding:9px 0;border:0;border-top:1px solid #EADDE2;background:none;text-align:left;font-size:14px;color:var(--ink)}
-.pline span{flex:1;overflow-wrap:anywhere}
-.pline b{white-space:nowrap;font-variant-numeric:tabular-nums}
-.sumnote{margin:0 4px;font-size:12px;color:var(--mute);text-align:center}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border-radius:var(--r)}
+.tile{padding:10px 8px;border-radius:16px;background:rgba(255,255,255,.75);text-align:center}
+.tile small{display:block;font-size:11.5px;color:var(--mute);line-height:1.25}
+.tile b{display:block;margin-top:4px;font-size:18px;color:var(--plum);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tile.due{background:#fff;box-shadow:inset 0 0 0 2px var(--wine)}
+.tile.due b{color:var(--wine)}
+.sumnote{grid-column:1/-1;margin:0 4px;font-size:12px;color:var(--mute);text-align:center}
 .tabs{position:sticky;top:76px;z-index:10;display:flex;gap:8px;overflow-x:auto;padding:12px 2px;margin:4px -2px 0;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .chip{flex:none;min-height:40px;padding:8px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-size:14px;font-weight:600;color:var(--plum);white-space:nowrap}
@@ -296,14 +290,12 @@ function render(){
   const ahead = all.filter(i => !i.paid && i.status==='new' && i.priority!=='later');
   const paidSum = sumOf(all.filter(i=>i.paid && i.status!=='cancelled'));
   const est = ahead.some(i=>i.final_uah==null);
-  let h = '';
-  if(bought.length) h += `<div class="pay urgent"><div class="ph1"><b>Оплатіть зараз</b><span>${money(sumOf(bought))}</span></div>
-    <p>Ці речі я вже купила за свої кошти — будь ласка, оплатіть їх у першу чергу.</p>${bought.map(row).join('')}</div>`;
-  if(ahead.length) h += `<div class="pay"><div class="ph1"><b>Можна оплатити наперед</b><span>${est?'≈ ':''}${money(sumOf(ahead))}</span></div>
-    <p>Ваші запити «🔥 В першу чергу», які я ще не замовила. Оплатите — замовлю одразу.${est?' Ціни з «≈» орієнтовні: дочекайтесь, поки я підтверджу.':''}</p>${ahead.map(row).join('')}</div>`;
-  if(!bought.length && !ahead.length) h += `<div class="pay ok"><div class="ph1"><b>Усе оплачено ✓</b></div><p>Дякую! Нових оплат поки не потрібно.</p></div>`;
-  if(paidSum) h += `<p class="sumnote">Уже оплачено: ${money(paidSum)}${wish.length?` · ♡ на потім: ${wish.length} шт. — оплачувати не треба`:''}</p>`;
-  else if(wish.length) h += `<p class="sumnote">♡ на потім: ${wish.length} шт. — оплачувати не треба</p>`;
+  let h = `<div class="tile${sumOf(bought)?' due':''}"><small>Оплатити — вже замовлено</small><b>${money(sumOf(bought))}</b></div>
+    <div class="tile"><small>Наперед — 🔥 у списку</small><b>${est&&ahead.length?'≈ ':''}${money(sumOf(ahead))}</b></div>`;
+  const notes = [];
+  if(paidSum) notes.push(`уже оплачено ${money(paidSum)}`);
+  if(est && ahead.length) notes.push('«≈» — орієнтовно, ціну підтверджу');
+  if(notes.length) h += `<p class="sumnote">${esc(notes.join(' · '))}</p>`;
   $('sum').hidden = false; $('sum').innerHTML = h;
 
   if(ADMIN) renderAdminBox();
@@ -527,7 +519,7 @@ setInterval(() => { if(!document.hidden && !$('bellBtn').hidden) loadEvents(); }
 const TOUR_KEY = 'mfb-tour-off';
 const STEPS = [
   {sel:null, t:'Вітаю! 👋', p:'Це ваша сторінка замовлень. За 30 секунд покажу, що тут де.'},
-  {sel:'#sum', t:'Що оплатити', p:'«Оплатіть зараз» — речі, які я вже купила, їх оплачуйте першими. «Можна оплатити наперед» — ваші запити 🔥, які я ще не замовила. Натисніть на рядок — покажу цю річ.'},
+  {sel:'#sum', t:'Що оплатити', p:'Ліворуч — сума за речі, які я вже купила: її оплачуйте першою. Праворуч — ваші запити 🔥, які можна оплатити наперед, щоб я їх замовила.'},
   {sel:'#tabs', t:'Вкладки', p:'Фільтр за статусом: нові запити, що їде до мене, що вже в мене й готове до відправки, що відправлено вам. Гортайте вбік — там ще 🔥 «В першу чергу», ♡ «На потім» і «Не оплачено».'},
   {sel:'.card .edithint', t:'Змінити запит', p:'Натисніть на картку — відкриється форма. Можна вставити інше посилання, змінити ціну, назву, фото чи коментар. Якщо річ уже замовлена, можна змінити лише коментар і пріоритет.'},
   {sel:'.card .badges', t:'Два бейджі на картці', p:'Перший — де зараз річ: «Новий запит», «Замовлено · їде до мене», «У мене · готово до відправки», «Відправлено». Другий — чи оплачено.'},
