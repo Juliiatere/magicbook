@@ -41,6 +41,9 @@ h1{margin:14px 4px 4px;font:700 34px/1.05 "Cormorant Garamond",Georgia,serif;col
 .tile b{display:block;margin-top:4px;font-size:18px;color:var(--plum);font-variant-numeric:tabular-nums;white-space:nowrap}
 .tile.due{background:#fff;box-shadow:inset 0 0 0 2px var(--wine)}
 .tile.due b{color:var(--wine)}
+.tile.ready{background:#fff;box-shadow:inset 0 0 0 2px var(--ok)}
+.tile.ready b{color:var(--ok)}
+.readynote{margin-top:6px;padding:6px 10px;border-radius:12px;background:var(--okbg);color:var(--ok);font-size:12.5px;font-weight:600}
 .sumnote{grid-column:1/-1;margin:0 4px;font-size:12px;color:var(--mute);text-align:center}
 .tabs{position:sticky;top:76px;z-index:10;display:flex;gap:8px;overflow-x:auto;padding:12px 2px;margin:4px -2px 0;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
@@ -61,6 +64,7 @@ h1{margin:14px 4px 4px;font:700 34px/1.05 "Cormorant Garamond",Georgia,serif;col
 .ph svg{width:46px;height:46px;opacity:.55}
 .badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 .b{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:700;line-height:1.4;white-space:nowrap}
+.b.st-ready{background:#2F6B4F;color:#fff}
 .b.st-new{background:#EAF1F9;color:#2B4A6B}
 .b.st-ordered{background:#F3E4EA;color:var(--wine)}
 .b.st-received{background:#E9E1F5;color:#4B3375}
@@ -181,9 +185,9 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--wine);outline-of
     <h2>Як це працює</h2>
     <ol>
       <li>Знайшли річ на Vinted — натисніть «Додати річ», вставте посилання й ціну з оголошення.</li>
-      <li>Одразу побачите орієнтовну ціну в гривнях. Я перевірю оголошення й підтверджу остаточну ціну.</li>
-      <li>Після оплати замовляю на Vinted, отримую в Британії й відправляю вам в Україну.</li>
-      <li>🔥 «В першу чергу» — замовляю, щойно зможу. ♡ «На потім» — список бажань, я не купую, поки не перенесете в «В першу чергу». Сума «На потім» не входить у «До сплати».</li>
+      <li>Одразу побачите орієнтовну ціну в гривнях. Я перевірю, чи оголошення ще актуальне, і підтверджу ціну — річ стане «💳 Готово до оплати».</li>
+      <li>Оплачуйте «Готово до оплати» й натискайте «✓ Я оплатив» — я замовлю на Vinted, отримаю в Британії й відправлю вам в Україну.</li>
+      <li>🔥 «В першу чергу» — замовляю, щойно зможу. ♡ «На потім» — список бажань, я не купую, поки не перенесете в «В першу чергу». Їх не треба оплачувати.</li>
       <li>Новий запит можна видалити. Якщо річ уже замовлена — натисніть «Скасувати», і я перевірю, чи це ще можливо.</li>
     </ol>
   </section>
@@ -235,8 +239,8 @@ const TOKEN = qs.get('k') || '';
 const ADMIN = qs.get('admin') || '';
 const RATE = 60;
 
-const ST = {new:'Новий запит', ordered:'Замовлено · їде до мене', received:'У мене · готово до відправки', shipped:'Відправлено в Україну', cancelled:'Скасовано'};
-const TABS = [['all','Усі'],['asap','🔥 В першу чергу'],['later','♡ На потім'],['new','Нові запити'],['ordered','Їде до мене'],['received','Готово до відправки'],['shipped','Відправлено'],['unpaid','Не оплачено'],['cancelled','Скасовано']];
+const ST = {new:'Новий запит', ready:'Готово до оплати', ordered:'Замовлено · їде до мене', received:'У мене · готово до відправки', shipped:'Відправлено в Україну', cancelled:'Скасовано'};
+const TABS = [['all','Усі'],['asap','🔥 В першу чергу'],['later','♡ На потім'],['ready','💳 Готово до оплати'],['new','Нові запити'],['ordered','Їде до мене'],['received','Готово до відправки'],['shipped','Відправлено'],['unpaid','Не оплачено'],['cancelled','Скасовано']];
 let items = [], clients = [], tab = 'all', clientFilter = 'all';
 
 const $ = id => document.getElementById(id);
@@ -282,7 +286,7 @@ function visible(){
 }
 function render(){
   const all = visible();
-  const isWish = i => i.priority==='later' && i.status==='new';
+  const isWish = i => i.priority==='later' && ['new','ready'].includes(i.status);
   const live = all.filter(i => i.status!=='cancelled' && !isWish(i));
   const wish = all.filter(isWish);
   const nm = i => i.title || (safeUrl(i.url) ? 'Річ з Vinted' : 'Річ за фото');
@@ -290,20 +294,20 @@ function render(){
   const sumOf = a => a.reduce((s,i)=>s+(priceOf(i)||0),0);
   const claimed = all.filter(i => !i.paid && i.pay_claimed && i.status!=='cancelled');
   const bought = all.filter(i => !i.paid && !i.pay_claimed && ['ordered','received','shipped'].includes(i.status));
-  const ahead = all.filter(i => !i.paid && !i.pay_claimed && i.status==='new' && i.priority!=='later');
+  const ready = all.filter(i => !i.paid && !i.pay_claimed && i.status==='ready');
+  const waiting = all.filter(i => !i.paid && i.status==='new' && i.priority!=='later');
   const paidSum = sumOf(all.filter(i=>i.paid && i.status!=='cancelled'));
-  const est = ahead.some(i=>i.final_uah==null);
   let h = `<div class="tile${sumOf(bought)?' due':''}"><small>Оплатити — вже замовлено</small><b>${money(sumOf(bought))}</b></div>
-    <div class="tile"><small>Наперед — 🔥 у списку</small><b>${est&&ahead.length?'≈ ':''}${money(sumOf(ahead))}</b></div>`;
+    <div class="tile${sumOf(ready)?' ready':''}"><small>💳 Готово до оплати — замовлю одразу</small><b>${money(sumOf(ready))}</b></div>`;
   const notes = [];
   if(claimed.length) notes.push(`${money(sumOf(claimed))} — позначено «оплатив», чекає підтвердження`);
   if(paidSum) notes.push(`уже оплачено ${money(paidSum)}`);
-  if(est && ahead.length) notes.push('«≈» — орієнтовно, ціну підтверджу');
+  if(waiting.length) notes.push(`🔥 ${waiting.length} шт. чекають, поки я перевірю оголошення й ціну`);
   if(notes.length) h += `<p class="sumnote">${esc(notes.join(' · '))}</p>`;
   $('sum').hidden = false; $('sum').innerHTML = h;
 
   if(ADMIN) renderAdminBox();
-  const inTab = (i,k) => k==='all' ? true : k==='unpaid' ? (!i.paid && i.status!=='cancelled') : k==='asap'||k==='later' ? (i.priority===k && i.status==='new') : i.status===k;
+  const inTab = (i,k) => k==='all' ? true : k==='unpaid' ? (!i.paid && i.status!=='cancelled') : k==='asap'||k==='later' ? (i.priority===k && ['new','ready'].includes(i.status)) : i.status===k;
   const cnt = k => all.filter(i=>inTab(i,k)).length;
   $('tabs').innerHTML = TABS.filter(([k])=>k!=='cancelled'||cnt(k)).map(([k,l])=>`<button class="chip" data-t="${k}" aria-pressed="${tab===k}">${l}<span>${cnt(k)}</span></button>`).join('');
   const shown = all.filter(i => inTab(i,tab));
@@ -324,13 +328,14 @@ function card(i){
       <h3>${esc(title)}</h3>
       <div class="price">${p}</div>
       <div class="meta">${cl?`👤 ${esc(cl)}${url||vp?' · ':''}`:''}${url?`<a href="${esc(url)}" target="_blank" rel="noopener">Оголошення ↗</a>`:''}${esc(vp)}</div>
+      ${i.status==='ready' && !i.paid && !ADMIN ? `<div class="readynote">${i.pay_claimed?'Дякую! Перевірю переказ і замовлю':'Оголошення актуальне, ціну підтверджено — можна оплачувати'}</div>`:''}
       ${i.comment?`<div class="cmt">${esc(i.comment)}</div>`:''}
       ${!ADMIN && i.status!=='cancelled' ? '<div class="edithint">✎ Натисніть на картку, щоб змінити</div>' : ''}
       ${!ADMIN && !['shipped','cancelled'].includes(i.status) ? `<div class="row">
-        ${!i.paid && !i.pay_claimed && !(i.status==='new' && i.priority==='later') ? `<button class="paybtn" data-claim="${i.id}" data-on="1">✓ Я оплатив</button>` : ''}
-        ${i.status==='new' ? `<button class="pri ${i.priority}" data-pri="${i.id}" aria-label="Змінити пріоритет">${i.priority==='later'?'♡ На потім':'🔥 В першу чергу'}</button>` : ''}
+        ${!i.paid && !i.pay_claimed && i.status!=='new' ? `<button class="paybtn" data-claim="${i.id}" data-on="1">✓ Я оплатив</button>` : ''}
+        ${['new','ready'].includes(i.status) ? `<button class="pri ${i.priority}" data-pri="${i.id}" aria-label="Змінити пріоритет">${i.priority==='later'?'♡ На потім':'🔥 В першу чергу'}</button>` : ''}
         ${!i.paid && i.pay_claimed ? `<button class="act" data-claim="${i.id}" data-on="0">Зняти позначку «оплатив»</button>` : ''}
-        ${i.status==='new' && !i.paid ? `<button class="act" data-cancel="${i.id}" data-mode="del">Видалити</button>`
+        ${['new','ready'].includes(i.status) && !i.paid && !i.pay_claimed ? `<button class="act" data-cancel="${i.id}" data-mode="del">Видалити</button>`
           : i.cancel_req ? `<button class="act" data-cancel="${i.id}" data-mode="undo">Не скасовувати</button>`
           : `<button class="act" data-cancel="${i.id}" data-mode="req">Скасувати</button>`}
       </div>`:''}
@@ -417,7 +422,7 @@ function resetForm(){
 function openEdit(id){
   const i = items.find(x=>x.id===id); if(!i) return;
   resetForm(); editId = id;
-  const open = i.status==='new';
+  const open = ['new','ready'].includes(i.status) && !i.paid;
   $('fTitle').textContent = 'Редагувати'; $('fHint').hidden = true; $('fLock').hidden = open;
   $('fUrl').value = i.url||''; $('fName').value = i.title||''; $('fPrice').value = i.vinted_price ?? ''; $('fCmt').value = i.comment||'';
   document.querySelector(`[name=fPri][value=${i.priority==='later'?'later':'asap'}]`).checked = true;
@@ -466,7 +471,7 @@ async function upload(file){
 $('fSave').onclick = async () => {
   const url = $('fUrl').value.trim(), f = $('fPhoto').files[0], price = $('fPrice').value;
   $('fErr').textContent = '';
-  const locked = editId && (items.find(x=>x.id===editId)||{}).status!=='new';
+  const locked = editId && !(['new','ready'].includes((items.find(x=>x.id===editId)||{}).status) && !(items.find(x=>x.id===editId)||{}).paid);
   const hasPhoto = f || (editId && safeUrl((items.find(x=>x.id===editId)||{}).photo));
   if(!locked && !url && !hasPhoto){ $('fErr').textContent = 'Додайте посилання або фото.'; return; }
   if(url && !safeUrl(url)){ $('fErr').textContent = 'Посилання має починатися з https://'; return; }
@@ -474,7 +479,7 @@ $('fSave').onclick = async () => {
   if(editId){
     try{
       const i = items.find(x=>x.id===editId), p = {comment:$('fCmt').value.trim(), priority:(document.querySelector('[name=fPri]:checked')||{}).value||'asap'};
-      if(i.status==='new'){ p.url = url; p.title = $('fName').value.trim(); p.vinted_price = price; if(f) p.photo = await upload(f); }
+      if(['new','ready'].includes(i.status) && !i.paid){ p.url = url; p.title = $('fName').value.trim(); p.vinted_price = price; if(f) p.photo = await upload(f); }
       const r = await rpc('client_edit', {p_token:TOKEN, p_id:editId, p});
       items = items.map(x=>x.id===r.id?r:x); closeSheet(); render();
       toast(i.final_uah!=null && r.final_uah==null ? 'Збережено ✓ Я підтверджу нову ціну' : 'Зміни збережено ✓');
@@ -531,11 +536,11 @@ setInterval(() => { if(!document.hidden && !$('bellBtn').hidden) loadEvents(); }
 const TOUR_KEY = 'mfb-tour-off';
 const STEPS = [
   {sel:null, t:'Вітаю! 👋', p:'Це ваша сторінка замовлень. За 30 секунд покажу, що тут де.'},
-  {sel:'#sum', t:'Що оплатити', p:'Ліворуч — сума за речі, які я вже купила: її оплачуйте першою. Праворуч — ваші запити 🔥, які можна оплатити наперед, щоб я їх замовила.'},
+  {sel:'#sum', t:'Що оплатити', p:'Ліворуч — сума за речі, які я вже купила: її оплачуйте першою. Праворуч — «💳 Готово до оплати»: я перевірила оголошення й ціну, оплатите — замовлю одразу.'},
   {sel:'#tabs', t:'Вкладки', p:'Фільтр за статусом: нові запити, що їде до мене, що вже в мене й готове до відправки, що відправлено вам. Гортайте вбік — там ще 🔥 «В першу чергу», ♡ «На потім» і «Не оплачено».'},
   {sel:'.card .edithint', t:'Змінити запит', p:'Натисніть на картку — відкриється форма. Можна вставити інше посилання, змінити ціну, назву, фото чи коментар. Якщо річ уже замовлена, можна змінити лише коментар і пріоритет.'},
   {sel:'.card .badges', t:'Два бейджі на картці', p:'Перший — де зараз річ: «Новий запит», «Замовлено · їде до мене», «У мене · готово до відправки», «Відправлено». Другий — чи оплачено.'},
-  {sel:'.card .paybtn', t:'✓ Я оплатив', p:'Переказали гроші — натисніть на картці «Я оплатив». З\'явиться позначка «чекає підтвердження», а я перевірю переказ і поставлю «Оплачено».'},
+  {sel:'.card .paybtn', t:'✓ Я оплатив', p:'Коли річ «Готово до оплати» або вже замовлена — переказуйте гроші й натисніть на картці «Я оплатив». З\'явиться позначка «чекає підтвердження», а я перевірю переказ і поставлю «Оплачено».'},
   {sel:'.card .pri', t:'🔥 чи ♡', p:'«В першу чергу» — купую, щойно зможу. «На потім» — список бажань: не купую і не рахую в суму, поки не перемкнете.'},
   {sel:'.card .act', t:'Видалити чи скасувати', p:'Новий запит можна просто видалити. Якщо річ уже замовлена — «Скасувати» надішле мені прохання, і я перевірю, чи це ще можливо.'},
   {sel:'#fab', t:'Додати нову річ', p:'Вставте посилання з Vinted і ціну — одразу побачите орієнтовну ціну в гривнях. Можна додати фото й коментар. Я перевірю й підтверджу ціну.'},
